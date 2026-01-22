@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USA Permits & Escorts Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: rgb(14, 1, 1); font-size: 1.8rem; font-weight: 800; margin-bottom: 20px; }
+        
+        .controls { background: white; border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .controls button { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 10px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+        #btn-toggle-multi { background: #e2e8f0; color: #475569; }
+        #btn-toggle-multi:hover { background: #cbd5e1; }
+        #btn-toggle-multi.active { background: #3b82f6; color: white; }
+        #btn-clear-multi { background: #fee2e2; color: #dc2626; }
+        #btn-view-info { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; }
+        #btn-view-info:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
+        #btn-view-info:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+        .selected-counter { background: #f1f5f9; color: #475569; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; margin-left: auto; }
+        .text-input-section { display: flex; gap: 10px; width: 100%; margin-top: 8px; }
+        #state-input-text { flex: 1; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-family: 'Inter', sans-serif; }
+        #btn-process-text { background: #10b981; color: white; }
+        
+        #mapa-container { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        svg { display: block; width: 100%; height: auto; }
+        #states path { fill: #cbd5e1; stroke: #ffffff; stroke-width: 1px; cursor: pointer; transition: fill 0.2s; }
+        #states *.on { fill: #ef4444 !important; filter: drop-shadow(0 4px 6px rgba(239, 68, 68, 0.3)); }
+        .state-label { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; fill: #334155; pointer-events: none; text-anchor: middle; }
+        .small-state-label { font-size: 11px; fill: #0f172a; }
+        .label-line { stroke: #64748b; stroke-width: 1; }
+        
+        .states-list-wrapper { background: white; border-radius: 16px; margin-top: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .list-header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 14px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .list-header h3 { font-size: 1rem; font-weight: 700; }
+        #states-list-container { max-height: 300px; overflow-y: auto; transition: max-height 0.3s; }
+        #states-list-container.collapsed { max-height: 0; }
+        .list-of-states { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 16px; list-style: none; }
+        .list-of-states li { padding: 10px 14px; background: #f8fafc; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; border: 2px solid transparent; }
+        .list-of-states li:hover { background: #e2e8f0; }
+        .list-of-states li.on { background: #fee2e2; border-color: #ef4444; color: #dc2626; font-weight: 700; }
+        
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px); z-index: 1000; display: none; overflow-y: auto; padding: 20px; }
+        .modal-overlay.active { display: block; }
+        .modal-container { max-width: 1600px; margin: 0 auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .modal-header h2 { color: white; font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .modal-close { background: #ef4444; color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .modal-close:hover { background: #dc2626; }
+        
+        .filters-bar { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .filters-bar span { color: #94a3b8; font-weight: 600; font-size: 0.85rem; margin-right: 10px; }
+        .filter-btn { background: rgba(255,255,255,0.15); color: white; border: 2px solid transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+        .filter-btn:hover { background: rgba(255,255,255,0.25); }
+        .filter-btn.active { background: #3b82f6; border-color: #60a5fa; }
+        
+        /* SUB-FILTERS */
+        .sub-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 15px; padding-left: 15px; border-left: 2px solid #475569; }
+        .sub-filters span { color: #94a3b8; font-weight: 600; font-size: 0.7rem; white-space: nowrap; }
+        .sub-filter-btn { background: rgba(255,255,255,0.1); color: #cbd5e1; border: 2px solid transparent; padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        .sub-filter-btn:hover { background: rgba(255,255,255,0.2); }
+        .sub-filter-btn.active { background: #f59e0b; border-color: #fbbf24; color: #1e293b; }
+        .sub-filters.hidden { display: none; }
+        
+        .filter-actions { display: flex; gap: 4px; margin-left: 12px; padding-left: 12px; border-left: 2px solid #475569; }
+        .filter-action-btn { background: #334155; color: #e2e8f0; border: 2px solid #475569; padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
+        .filter-action-btn.select-all { background: #065f46; border-color: #10b981; color: #d1fae5; }
+        .filter-action-btn.select-all:hover { background: #10b981; color: white; }
+        .filter-action-btn.deselect-all { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+        .filter-action-btn.deselect-all:hover { background: #ef4444; color: white; }
+        .filter-action-btn.small { padding: 4px 10px; font-size: 0.65rem; }
+        
+        .states-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        @media (max-width: 1200px) { .states-grid { grid-template-columns: 1fr; } }
+        
+        .state-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: border 0.3s; border: 3px solid transparent; }
+        .state-card-header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: relative; transition: background 0.3s; }
+        .state-card-header h3 { font-size: 1.2rem; font-weight: 800; flex-shrink: 0; }
+        .state-card-header .badges-container { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+        .phone-badge { background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .state-card-body { padding: 20px; }
+        
+        .info-section { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
+        .info-section:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+        .info-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .info-section-title.permits { color: #2563eb; }
+        .info-section-title.operating { color: #7c3aed; }
+        .info-section-title.legal { color: #059669; }
+        .info-section-title.routine { color: #d97706; }
+        .info-section-title.escorts { color: #dc2626; }
+        .info-section-content { font-size: 0.9rem; line-height: 1.6; color: #334155; }
+        
+        .data-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .data-item { background: #f8fafc; padding: 12px 14px; border-radius: 10px; border-left: 4px solid #3b82f6; transition: all 0.3s; }
+        .data-item.legal-item { border-left-color: #059669; }
+        .data-item.routine-item { border-left-color: #d97706; }
+        .data-item-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 4px; }
+        .data-item-value { font-size: 0.9rem; font-weight: 600; color: #0f172a; word-break: break-word; }
+        
+        .escort-list { display: flex; flex-direction: column; gap: 8px; }
+        .escort-item { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 10px 14px; border-radius: 8px; border-left: 4px solid #f59e0b; font-size: 0.85rem; color: #92400e; font-weight: 500; }
+        .escort-item.length-escort { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left-color: #3b82f6; color: #1e40af; }
+        .escort-item.width-escort { background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-left-color: #ec4899; color: #9d174d; }
+        .escort-item.height-escort { background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-left-color: #10b981; color: #065f46; }
+        .escort-item.overhang-escort { background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); border-left-color: #6366f1; color: #3730a3; }
+        .escort-item.weight-escort { background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%); border-left-color: #eab308; color: #713f12; }
+        .escort-item.misc-escort { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); border-left-color: #a855f7; color: #6b21a8; }
+        .escort-item.signs-escort { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); border-left-color: #f97316; color: #9a3412; }
+        .escort-item.notes-escort { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); border-left-color: #64748b; color: #334155; }
+        
+        .info-section.hidden { display: none; }
+        
+        /* DIMENSION CHECKER */
+        .dimension-checker { background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 2px solid #3b82f6; }
+        .dimension-checker h3 { color: white; font-size: 1rem; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .dimension-inputs { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; }
+        .dimension-input-group { display: flex; flex-direction: column; gap: 6px; }
+        .dimension-input-group label { color: #94a3b8; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dimension-input-group input { width: 120px; padding: 10px 14px; border: 2px solid #475569; border-radius: 8px; background: #1e293b; color: white; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; }
+        .dimension-input-group input:focus { outline: none; border-color: #3b82f6; }
+        .dimension-input-group input::placeholder { color: #64748b; }
+        .dimension-input-group .unit { color: #64748b; font-size: 0.75rem; margin-top: 2px; }
+        .feet-inches-input { display: flex; align-items: center; gap: 6px; }
+        .feet-inches-input input { width: 60px; padding: 10px 8px; text-align: center; }
+        .feet-inches-input .unit { margin-top: 0; font-weight: 600; }
+        .road-type-group { min-width: 180px; }
+        .road-type-select { width: 100%; padding: 10px 14px; border: 2px solid #475569; border-radius: 8px; background: #1e293b; color: white; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+        .road-type-select:focus { outline: none; border-color: #3b82f6; }
+        .road-type-select option { background: #1e293b; color: white; padding: 10px; }
+        .btn-check-dimensions { background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-check-dimensions:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+        .btn-clear-dimensions { background: #475569; color: white; border: none; padding: 12px 18px; border-radius: 10px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+        .btn-clear-dimensions:hover { background: #64748b; }
+        
+        .compliance-summary { display: flex; gap: 20px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #475569; }
+        .compliance-stat { display: flex; align-items: center; gap: 8px; color: white; font-weight: 600; }
+        .compliance-stat .count { font-size: 1.5rem; font-weight: 800; }
+        .compliance-stat.compliant .count { color: #10b981; }
+        .compliance-stat.non-compliant .count { color: #ef4444; }
+        
+        /* STATE CARD COMPLIANCE COLORS */
+        .state-card.compliant { border-color: #10b981; }
+        .state-card.compliant .state-card-header { background: linear-gradient(135deg, #047857 0%, #10b981 100%); }
+        .state-card.needs-permit { border-color: #f59e0b; }
+        .state-card.needs-permit .state-card-header { background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%); }
+        .state-card.non-compliant { border-color: #ef4444; }
+        .state-card.non-compliant .state-card-header { background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%); }
+        
+        .compliance-badge { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-left: auto; }
+        .compliance-badge.permit { background: #fef3c7; color: #92400e; }
+        .compliance-badge.fail { background: #fee2e2; color: #991b1b; }
+        
+        .compliance-stat.permit-needed .count { color: #f59e0b; }
+        .compliance-stat.escorts-needed .count { color: #8b5cf6; }
+        
+        .escort-count-badge { background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%); color: white; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; }
+        .escort-count-badge.no-escort { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+        
+        /* ESCORTS DETAIL PANEL */
+        .escorts-detail-panel { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 12px; padding: 16px; margin-top: 15px; border: 1px solid #4c1d95; }
+        .escorts-detail-header { color: #c4b5fd; font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .escorts-detail-header .material-symbols-rounded { font-size: 20px; color: #a78bfa; }
+        .road-type-badge { background: #7c3aed; color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: auto; }
+        .escorts-detail-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+        .escort-detail-item { background: rgba(139, 92, 246, 0.2); border: 1px solid #7c3aed; border-radius: 10px; padding: 12px 16px; text-align: center; min-width: 80px; flex: 1; }
+        .escort-detail-item .escort-number { font-size: 1.8rem; font-weight: 800; color: #a78bfa; line-height: 1; }
+        .escort-detail-item .escort-label { font-size: 0.7rem; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+        .escort-detail-item .escort-states-count { font-size: 0.85rem; color: white; font-weight: 600; margin-top: 6px; }
+        .escort-detail-item.no-escort-item { background: rgba(16, 185, 129, 0.15); border-color: #10b981; }
+        .escort-detail-item.no-escort-item .escort-number { color: #34d399; }
+        .escort-detail-item.no-escort-item .escort-label { color: #6ee7b7; }
+        .escorts-by-dimension { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(139, 92, 246, 0.3); flex-wrap: wrap; }
+        .dimension-escort-item { color: #e0e7ff; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        .dimension-escort-item .dim-icon { font-size: 1rem; }
+        .dimension-escort-item span:last-child { color: #a78bfa; font-weight: 700; }
+        
+        .state-card.needs-escorts { box-shadow: 0 0 0 2px #8b5cf6, 0 8px 24px rgba(139, 92, 246, 0.3); }
+        
+        .data-item.exceeds { background: #fee2e2 !important; border-left-color: #ef4444 !important; }
+        .data-item.exceeds .data-item-value { color: #dc2626; }
+        .data-item.within { background: #d1fae5 !important; border-left-color: #10b981 !important; }
+        .data-item.within .data-item-value { color: #065f46; }
+        
+        /* Comparison text styles */
+        .comparison { font-size: 0.7rem; font-weight: 700; margin-top: 6px; padding: 4px 8px; border-radius: 4px; }
+        .comparison.exceeds-text { background: #dc2626; color: white; }
+        .comparison.within-text { background: #059669; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚛 USA Permits & Escorts Map</h1>
+        <div class="controls">
+            <button id="btn-toggle-multi"><span class="material-symbols-rounded">checklist</span> Enable Multi-Select</button>
+            <button id="btn-clear-multi"><span class="material-symbols-rounded">delete</span> Clear</button>
+            <button id="btn-view-info" disabled><span class="material-symbols-rounded">visibility</span> View Full Information</button>
+            <span class="selected-counter" id="selected-counter">0 states selected</span>
+            <div class="text-input-section">
+                <input type="text" id="state-input-text" placeholder="Paste text with state names or codes (e.g., Texas, CA, New York)...">
+                <button id="btn-process-text"><span class="material-symbols-rounded">search</span> Find States</button>
+            </div>
+        </div>
+        <div id="mapa-container">
+<svg viewBox="0 0 959 593" class="svg-states">
+            <title>U.S. States</title>
+            <g id="states">
+                <!-- State Paths -->
+                <path id="AK" d="M161.1,453.7l-0.3,85.4l1.6,1l3.1,0.2l1.5-1.1h2.6l0.2,2.9l7,6.8l0.5,2.6l3.4-1.9l0.6-0.2l0.3-3.1 l1.5-1.6l1.1-0.2l1.9-1.5l3.1,2.1l0.6,2.9l1.9,1.1l1.1,2.4l3.9,1.8l3.4,6l2.7,3.9l2.3,2.7l1.5,3.7l5,1.8l5.2,2.1l1,4.4l0.5,3.1 l-1,3.4l-1.8,2.3l-1.6-0.8l-1.5-3.1l-2.7-1.5l-1.8-1.1l-0.8,0.8l1.5,2.7l0.2,3.7l-1.1,0.5l-1.9-1.9l-2.1-1.3l0.5,1.6l1.3,1.8 l-0.8,0.8c0,0-0.8-0.3-1.3-1c-0.5-0.6-2.1-3.4-2.1-3.4l-1-2.3c0,0-0.3,1.3-1,1c-0.6-0.3-1.3-1.5-1.3-1.5l1.8-1.9l-1.5-1.5v-5h-0.8 l-0.8,3.4l-1.1,0.5l-1-3.7l-0.6-3.7l-0.8-0.5l0.3,5.7v1.1l-1.5-1.3l-3.6-6l-2.1-0.5l-0.6-3.7l-1.6-2.9l-1.6-1.1v-2.3l2.1-1.3 l-0.5-0.3l-2.6,0.6l-3.4-2.4l-2.6-2.9l-4.8-2.6l-4-2.6l1.3-3.2v-1.6l-1.8,1.6l-2.9,1.1l-3.7-1.1l-5.7-2.4h-5.5l-0.6,0.5l-6.5-3.9 l-2.1-0.3l-2.7-5.8l-3.6,0.3l-3.6,1.5l0.5,4.5l1.1-2.9l1,0.3l-1.5,4.4l3.2-2.7l0.6,1.6l-3.9,4.4l-1.3-0.3l-0.5-1.9l-1.3-0.8 l-1.3,1.1l-2.7-1.8l-3.1,2.1l-1.8,2.1l-3.4,2.1l-4.7-0.2l-0.5-2.1l3.7-0.6v-1.3l-2.3-0.6l1-2.4l2.3-3.9v-1.8l0.2-0.8l4.4-2.3l1,1.3 h2.7l-1.3-2.6l-3.7-0.3l-5,2.7l-2.4,3.4l-1.8,2.6l-1.1,2.3l-4.2,1.5l-3.1,2.6l-0.3,1.6l2.3,1l0.8,2.1l-2.7,3.2l-6.5,4.2l-7.8,4.2 l-2.1,1.1l-5.3,1.1l-5.3,2.3l1.8,1.3l-1.5,1.5l-0.5,1.1l-2.7-1l-3.2,0.2l-0.8,2.3h-1l0.3-2.4l-3.6,1.3l-2.9,1l-3.4-1.3l-2.9,1.9 h-3.2l-2.1,1.3l-1.6,0.8l-2.1-0.3l-2.6-1.1l-2.3,0.6l-1,1l-1.6-1.1v-1.9l3.1-1.3l6.3,0.6l4.4-1.6l2.1-2.1l2.9-0.6l1.8-0.8l2.7,0.2 l1.6,1.3l1-0.3l2.3-2.7l3.1-1l3.4-0.6l1.3-0.3l0.6,0.5h0.8l1.3-3.7l4-1.5l1.9-3.7l2.3-4.5l1.6-1.5l0.3-2.6l-1.6,1.3l-3.4,0.6 l-0.6-2.4l-1.3-0.3l-1,1l-0.2,2.9l-1.5-0.2l-1.5-5.8l-1.3,1.3l-1.1-0.5l-0.3-1.9l-4,0.2l-2.1,1.1l-2.6-0.3l1.5-1.5l0.5-2.6 l-0.6-1.9l1.5-1l1.3-0.2l-0.6-1.8v-4.4l-1-1l-0.8,1.5h-6.1l-1.5-1.3l-0.6-3.9l-2.1-3.6v-1l2.1-0.8l0.2-2.1l1.1-1.1l-0.8-0.5 l-1.3,0.5l-1.1-2.7l1-5l4.5-3.2l2.6-1.6l1.9-3.7l2.7-1.3l2.6,1.1l0.3,2.4l2.4-0.3l3.2-2.4l1.6,0.6l1,0.6h1.6l2.3-1.3l0.8-4.4 c0,0,0.3-2.9,1-3.4c0.6-0.5,1-1,1-1l-1.1-1.9l-2.6,0.8l-3.2,0.8l-1.9-0.5l-3.6-1.8l-5-0.2l-3.6-3.7l0.5-3.9l0.6-2.4l-2.1-1.8 l-1.9-3.7l0.5-0.8l6.8-0.5h2.1l1,1h0.6l-0.2-1.6l3.9-0.6l2.6,0.3l1.5,1.1l-1.5,2.1l-0.5,1.5l2.7,1.6l5,1.8l1.8-1l-2.3-4.4l-1-3.2 l1-0.8l-3.4-1.9l-0.5-1.1l0.5-1.6l-0.8-3.9l-2.9-4.7l-2.4-4.2l2.9-1.9h3.2l1.8,0.6l4.2-0.2l3.7-3.6l1.1-3.1l3.7-2.4l1.6,1l2.7-0.6 l3.7-2.1l1.1-0.2l1,0.8l4.5-0.2l2.7-3.1h1.1l3.6,2.4l1.9,2.1l-0.5,1.1l0.6,1.1l1.6-1.6l3.9,0.3l0.3,3.7l1.9,1.5l7.1,0.6l6.3,4.2 l1.5-1l5.2,2.6l2.1-0.6l1.9-0.8l4.8,1.9L161.1,453.7z M46,482.6l2.1,5.3l-0.2,1l-2.9-0.3l-1.8-4l-1.8-1.5H39l-0.2-2.6l1.8-2.4 l1.1,2.4l1.5,1.5L46,482.6z M43.4,516.1l3.7,0.8l3.7,1l0.8,1l-1.6,3.7l-3.1-0.2l-3.4-3.6L43.4,516.1z M22.7,502l1.1,2.6 l1.1,1.6l-1.1,0.8l-2.1-3.1V502H22.7z M9,575.1l3.4-2.3l3.4-1l2.6,0.3l0.5,1.6l1.9,0.5l1.9-1.9l-0.3-1.6l2.7-0.6l2.9,2.6 l-1.1,1.8l-4.4,1.1l-2.7-0.5l-3.7-1.1l-4.4,1.5l-1.6,0.3L9,575.1z M57.9,570.6l1.6,1.9l2.1-1.6l-1.5-1.3L57.9,570.6z M60.8,573.6l1.1-2.3l2.1,0.3l-0.8,1.9H60.8z M84.4,571.7l1.5,1.8l1-1.1l-0.8-1.9L84.4,571.7z M93.2,559.2l1.1,5.8l2.9,0.8 l5-2.9l4.4-2.6l-1.6-2.4l0.5-2.4l-2.1,1.3l-2.9-0.8l1.6-1.1l1.9,0.8l3.9-1.8l0.5-1.5l-2.4-0.8l0.8-1.9l-2.7,1.9l-4.7,3.6l-4.8,2.9L93.2,559.2z M135.5,539.4l2.4-1.5l-1-1.8l-1.8,1L135.5,539.4z"/>
+                <path id="HI" d="M233.1,519.3l1.9-3.6l2.3-0.3l0.3,0.8l-2.1,3.1H233.1z M243.3,515.6l6.1,2.6l2.1-0.3l1.6-3.9 l-0.6-3.4l-4.2-0.5l-4,1.8L243.3,515.6z M274,525.6l3.7,5.5l2.4-0.3l1.1-0.5l1.5,1.3l3.7-0.2l1-1.5l-2.9-1.8l-1.9-3.7l-2.1-3.6 l-5.8,2.9L274,525.6z M294.2,534.5l1.3-1.9l4.7,1l0.6-0.5l6.1,0.6l-0.3,1.3l-2.6,1.5l-4.4-0.3L294.2,534.5z M299.5,539.7l1.9,3.9 l3.1-1.1l0.3-1.6l-1.6-2.1l-3.7-0.3V539.7z M306.5,538.5l2.3-2.9l4.7,2.4l4.4,1.1l4.4,2.7v1.9l-3.6,1.8l-4.8,1l-2.4-1.5 L306.5,538.5z M323.1,554.1l1.6-1.3l3.4,1.6l7.6,3.6l3.4,2.1l1.6,2.4l1.9,4.4l4,2.6l-0.3,1.3l-3.9,3.2l-4.2,1.5l-1.5-0.6l-3.1,1.8 l-2.4,3.2l-2.3,2.9l-1.8-0.2l-3.6-2.6l-0.3-4.5l0.6-2.4l-1.6-5.7l-2.1-1.8l-0.2-2.6l2.3-1l2.1-3.1l0.5-1l-1.6-1.8L323.1,554.1z"/>
+                <path id="AL" d="M625.6,466.8l-1.6-15.2l-2.7-18.8l0.2-14.1l0.8-31l-0.2-16.7l0.2-6.4l7.8-0.4l27.8-2.6l8.9-0.7 l-0.1,2.2l0.2,2.1l0.6,3.4l3.4,7.9l2.4,9.9l1.5,6.1l1.6,4.8l1.5,7l2.1,6.3l2.6,3.4l0.5,3.4l1.9,0.8l0.2,2.1l-1.8,4.8l-0.5,3.2 l-0.2,1.9l1.6,4.4l0.3,5.3l-0.8,2.4l0.6,0.8l1.5,0.8l1,2.5h-6.3l-6.8,0.6l-25.5,2.9l-10.4,1.4l-0.1,3.8l1.8,1.8l2.6,1.9l0.6,7.9 l-5.5,2.6l-2.7-0.3l2.7-1.9v-1l-3.1-6l-2.3-0.6l-1.5,4.4l-1.3,2.7l-0.6-0.2H625.6z"/>
+                <path id="AR" d="M591,345l-3.8,0.9l-6.2-0.5l0.7-3l3.2-2.7l0.5-2.3l-1.8-3l-11,0.5l-20.8,0.9l-23.3,0.7L505,337 l1.6,6.9v8.2l1.4,11l0.2,37.8l2.3,1.9l3-1.4l2.7,1.1l0.4,10.3l22.9-0.1l18.9-0.8l10.1-0.2l1.1-2.1l-0.3-3.5l-1.8-3l1.6-1.5 l-1.6-2.5l0.7-2.5l1.4-5.6l2.5-2.1l-0.7-2.3l3.7-5.4l2.7-1.4l-0.1-1.5l-0.3-1.8l2.9-5.6l2.4-1.3l0.4-3.4l1.8-1.2l0.9-4.2l-1.3-4 l4-2.4l0.6-2l1.2-4.3L591,345z"/>
+                <path id="AZ" d="M137.7,387.5l-2.6,2.2l-0.3,1.5l0.5,1l18.9,10.7l12.1,7.6l14.7,8.6l16.8,10l12.3,2.4l25.1,2.7 l2.5-12.5l3.8-27.2l7-52.9l4.3-31l-24.6-3.7l-27.2-4.6l-33.4-6.3l-2.9,18.1l-0.5,0.5l-1.7,2.6l-2.5-0.1l-1.3-2.7l-2.7-0.3l-0.9-1.1 h-0.9l-0.9,0.6l-1.9,1l-0.1,7l-0.2,1.7l-0.6,12.6l-1.5,2.2l-0.6,3.3l2.7,4.9l1.3,5.8l0.8,1l1,0.6l-0.1,2.3l-1.6,1.4l-3.4,1.7 l-1.9,1.9l-1.5,3.7l-0.6,4.9l-2.9,2.7l-2.1,0.7l-0.1,5.8l-0.5,1.7l0.5,0.8l3.7,0.6l-0.6,2.7l-1.5,2.2L137.7,387.5z"/>
+                <path id="CA" d="M136.9,386.8l3.8-0.5l1.5-2l0.7-1.9l-3.2-0.1l-1.1-1.8l0.8-1.7l0-6.2l2.2-1.3l2.7-2.6l0.4-4.9 l1.6-3.5l1.9-2.1l3.3-1.7l1.3-0.7l0.8-1.5l-0.9-0.9l-1-1.5l-0.9-5.3l-2.9-5.2l0.1-2.8l-2.2-3.2l-15-23.2l-19.4-28.7l-22.4-33 l-12.7-19.5l1.8-7.2l6.8-25.9l8.1-31.4l-12.4-3.3l-13.5-3.4l-12.6-4.1l-7.5-2.1l-11.4-3l-7.1-2.4l-1.6,4.7l-0.2,7.4l-5.2,11.8 l-3.1,2.6l-0.3,1.1l-1.8,0.8l-1.5,4.2l-0.8,3.2l2.7,4.2l1.6,4.2l1.1,3.6l-0.3,6.5l-1.8,3.1l-0.6,5.8l-1,3.7l1.8,3.9l2.7,4.5 l2.3,4.8l1.3,4l-0.3,3.2l-0.3,0.5v2.1l5.7,6.3l-0.5,2.4l-0.6,2.3l-0.6,1.9l0.2,8.2l2.1,3.7l1.9,2.6l2.7,0.5l1,2.7l-1.1,3.6 l-2.1,1.6h-1.1l-0.8,3.9l0.5,2.9l3.2,4.4l1.6,5.3l1.5,4.7l1.3,3.1l3.4,5.8l1.5,2.6l0.5,2.9l1.6,1v2.4l-0.8,1.9l-1.8,7.1l-0.5,1.9 l2.4,2.7l4.2,0.5l4.5,1.8l3.9,2.1h2.9l2.9,3.1l2.6,4.8l1.1,2.3l3.9,2.1l4.8,0.8l1.5,2.1l0.6,3.2l-1.5,0.6l0.3,1l3.2,0.8l2.7,0.2 l2.9,4.7l3.9,4.2l0.8,2.3l2.6,4.2l0.3,3.2v9.4l0.5,1.8l10,1.5l19.7,2.7L136.9,386.8z M48.8,337l1.3,1.5l-0.2,1.3l-3.2-0.1 l-0.6-1.2l-0.6-1.5L48.8,337z M50.7,337l1.2-0.6l3.6,2.1l3.1,1.2l-0.9,0.6l-4.5-0.2l-1.6-1.6L50.7,337z M71.4,356.8l1.8,2.3 l0.8,1l1.5,0.6l0.6-1.5l-1-1.8l-2.7-2l-1.1,0.2V356.8z M70,365.5l1.8,3.2l1.2,1.9l-1.5,0.2l-1.3-1.2c0,0-0.7-1.5-0.7-1.9 s0-2.2,0-2.2L70,365.5z"/>
+                <path id="CO" d="M378.6,256.8l1.4-21.3l-32.1-3.1l-24.5-2.7l-37.3-4.1l-20.7-2.5l-2.6,22.2l-3.2,22.4l-3.8,28 l-1.5,11.1l-0.3,2.8l33.9,3.8l37.7,4.3l32,3.2l16.6,0.8"/>
+                <path id="CT" d="M873.2,180.1l-0.6-4.2l-0.8-4.4l-1.6-6l-4.2,0.9l-21.8,4.8l0.6,3.3l1.5,7.3v8.1l-1.1,2.3l1.8,2.1 l5-3.4l3.6-3.2l1.9-2.1l0.8,0.6l2.7-1.5l5.2-1.1L873.2,180.1z"/>
+                <path id="DE" d="M822.4,230.4l0.6-2.1l0-1.2l-1.3-0.1l-2.1,1.6l-1.5,1.5l1.5,4.2l2.3,5.7l2.1,9.7l1.6,6.3l5-0.2 l6.1-1.2l-2.3-7.4l-1,0.5l-3.6-2.4l-1.8-4.7l-1.9-3.6l-2.3-1l-2.1-3.6L822.4,230.4z"/>
+                <path id="FL" d="M755.4,445.5l2.3,7.3l3.7,9.7l5.3,9.4l3.7,6.3l4.8,5.5l4,3.7l1.6,2.9l-1.1,1.3L779,493l2.9,7.4 l2.9,2.9l2.6,5.3l3.6,5.8l4.5,8.2l1.3,7.6l0.5,12l0.6,1.8l-0.3,3.4l-2.4,1.3l0.3,1.9l-0.6,1.9l0.3,2.4l0.5,1.9l-2.7,3.2l-3.1,1.5 l-3.9,0.2l-1.5,1.6l-2.4,1l-1.3-0.5l-1.1-1l-0.3-2.9l-0.8-3.4l-3.4-5.2l-3.6-2.3l-3.9-0.3l-0.8,1.3l-3.1-4.4l-0.6-3.6l-2.6-4 l-1.8-1.1l-1.6,2.1l-1.8-0.3l-2.1-5l-2.9-3.9l-2.9-5.3l-2.6-3.1l-3.6-3.7l2.1-2.4l3.2-5.5l-0.2-1.6l-4.5-1l-1.6,0.6l0.3,0.6l2.6,1 l-1.5,4.5l-0.8,0.5l-1.8-4l-1.3-4.8l-0.3-2.7l1.5-4.7v-9.5L736,485l-1.3-3.1l-5.2-1.3l-1.9-0.6l-1.6-2.6l-3.4-1.6l-1.1-3.4l-2.7-1 l-2.4-3.7l-4.2-1.5l-2.9-1.5h-2.6l-4,0.8l-0.2,1.9l0.8,1l-0.5,1.1l-3.1-0.2l-3.7,3.6l-3.6,1.9h-3.9l-3.2,1.3l-0.3-2.7l-1.6-1.9 l-2.9-1.1l-1.6-1.5l-8.1-3.9l-7.6-1.8l-4.4,0.6l-6,0.5l-6,2.1l-3.5,0.6l-0.2-8l-2.6-1.9l-1.8-1.8l0.3-3.1l10.2-1.3l25.5-2.9 l6.8-0.6l5.4,0.3l2.6,3.9l1.5,1.5l8.1,0.5l10.8-0.6l21.5-1.3l5.4-0.7l4.6,0l0.2,2.9l3.8,0.8l0.3-4.8l-1.6-4.5l1-0.7l5.1,0.5 L755.4,445.5z M767.9,577.9l2.4-0.6l1.3-0.2l1.5-2.3l2.3-1.6l1.3,0.5l1.7,0.3l0.4,1.1l-3.5,1.2l-4.2,1.5l-2.3,1.2L767.9,577.9z M781.4,572.9l1.2,1.1l2.7-2.1l5.3-4.2l3.7-3.9l2.5-6.6l1-1.7l0.2-3.4l-0.7,0.5l-1,2.8l-1.5,4.6l-3.2,5.3l-4.4,4.2l-3.4,1.9 L781.4,572.9z"/>
+                <path id="GA" d="M689.6,358l-4.8,0.8l-8.4,1.1l-8.6,0.9v2.2l0.2,2.1l0.6,3.4l3.4,7.9l2.4,9.9l1.5,6.1l1.6,4.8l1.5,7 l2.1,6.3l2.6,3.4l0.5,3.4l1.9,0.8l0.2,2.1l-1.8,4.8l-0.5,3.2l-0.2,1.9l1.6,4.4l0.3,5.3l-0.8,2.4l0.6,0.8l1.5,0.8l0.6,3.4l2.6,3.9 l1.5,1.5l7.9,0.2l10.8-0.6l21.5-1.3l5.4-0.7l4.6,0l0.2,2.9l2.6,0.8l0.3-4.4l-1.6-4.5l1.1-1.6l5.8,0.8l5,0.3l-0.8-6.3l2.3-10 l1.5-4.2l-0.5-2.6l3.3-6.2l-0.5-1.4l-1.9,0.7l-2.6-1.3l-0.6-2.1l-1.3-3.6l-2.3-2.1l-2.6-0.6l-1.6-4.8l-2.9-6.3l-4.2-1.9l-2.1-1.9 l-1.3-2.6l-2.1-1.9l-2.3-1.3l-2.3-2.9l-3.1-2.3l-4.5-1.8l-0.5-1.5l-2.4-2.9l-0.5-1.5l-3.4-4.9l-3.4,0.2l-4.1-3l-1.3-1.3l-0.3-1.8 l0.8-1.9l2.4-1.2l-1.1-1.2l0.1-0.3l-5.8,1l-7,0.8L689.6,358z"/>
+                <path id="IA" d="M566.6,201.6l0.2,1.9l2.3,1.1l1.1,1.3l0.3,1.3l3.9,3.2l0.7,2.2l-0.8,2.9l-1.5,3.5l-0.8,2.7 l-2.2,1.6l-1.7,0.6l-5.5,1.5l-0.7,2.3l-0.8,2.3l0.6,1.4l1.7,1.7l0,3.7l-2.2,1.6l-0.5,1.5v2.5l-1.5,0.5l-1.7,1.4l-0.5,1.5l0.5,1.7 l-1.4,1.2l-2.3-2.9l-1.5-2.6l-8.3,0.8l-10.2,0.6l-25,0.7l-13,0.2l-9.4,0.2l-1.3,0.1l-1.7-4.5l-0.2-6.6l-1.6-4.1l-0.7-5.3l-2.3-3.7 l-0.9-4.8l-2.7-7.5l-1.1-5.4l-1.4-2.2l-1.6-2.7l1.8-4.3l1.4-5.7l-2.7-2.1l-0.5-2.7l0.9-2.5h1.7h11.5l49.6-0.7l19.9-0.7l1.9,2.7 l1.8,2.6l0.5,0.8l-1.8,2.7l0.5,4.2l2.5,3.9l3,1.8l2.4,0.2L566.6,201.6z"/>
+                <path id="ID" d="M162.1,181c-22.6-4.3-14.1-2.8-21.1-4.4l4.4-17.5l4.3-17.7l1.4-4.2l2.5-5.9l-1.3-2.3l-2.5,0.1 l-0.8-1l0.5-1.1l0.3-3.1l4.5-5.5l1.8-0.5l1.1-1.1l0.6-3.2l0.9-0.7l3.9-5.8l3.9-4.3l0.2-3.8l-3.4-2.6l-1.3-4.4l0.4-9.7l3.7-16.5 l4.5-20.8l3.8-13.5l0.8-3.8l13,2.5l-4.2,21.5l2.9,7.7l-1.1,4.6l2,4.6l3.2,1.7l4.5,9.8l2.7,3.8l0.6,1.1l3.4,1.1l0.5,2.5l-6.9,16.8 l0.3,3.3l2.7,2.9l1.9,0.5l4.8-3.6l0.4-0.5l0.2,0.8l0.3,4.1l2.6,12.9l3.5,2.7l0.4,0.8l2.1,2.4l-0.8,2.8l0.7,3.8l1.9,0.9l2.1-1.6 l2.6-0.5l3.4,1.6l2.5-0.6l3.8-0.2l4,1.6l2.7-0.3l0.9-2.3l2.5-1.6l0.7,1.7l0.6,2.2l2.3,2.5l-3.8,24l-5.1,29l-4.2-0.3l-8.2-1.5 l-9.8-1.8l-12.2-2.4l-12.5-2.5l-8.5-1.8l-9.3-1.7L162.1,181z"/>
+                <path id="IL" d="M617.8,301.5v-3.6l0.3-4.9l2.4-3.1l1.8-3.8l2.6-3.9l-0.4-5.3l-2-3.5l-0.1-3.3l0.7-5.3l-0.8-7.2 l-1.1-15.8l-1.3-15l-0.9-11.6l-0.3-0.9l-0.8-2.6l-1.3-3.7l-1.6-1.8l-1.5-2.6l-0.2-5.5l-9.9,1.3l-27.2,1.7l-8.7-0.4l0.2,2.4l2.3,0.7 l0.9,1.1l0.5,1.8l3.9,3.4l0.7,2.3l-0.7,3.4l-1.8,3.7l-0.7,2.5l-2.3,1.8l-1.8,0.7l-5.3,1.4l-0.7,1.8L562,230l0.7,1.4l1.8,1.6 l-0.2,4.1l-1.8,1.6l-0.7,1.6v2.7l-1.8,0.5l-1.6,1.1l-0.2,1.4l0.2,2.1l-1.7,1.3l-1,2.8l0.5,3.7l2.3,7.3l7.3,7.5l5.5,3.7l-0.2,4.3 l0.9,1.4l6.4,0.5l2.7,1.4l-0.7,3.7l-2.3,5.9l-0.7,3.2l2.3,3.9l6.4,5.3l4.6,0.7l2.1,5l2.1,3.2l-0.9,3l1.6,4.1l1.8,2.1l1.9-0.8 l0.7-2.2l2-1.4l3.2-1.1l3.1,1.2l2.9,1.1l0.8-0.2l-0.1-1.2l-1.1-2.8l0.4-2.4l2.3-1.6l2.4-1l1.2-0.4l-0.6-1.3l-0.8-2.2l1.2-1.3 L617.8,301.5z"/>
+                <path id="IN" d="M618.4,300.9l0.1-2.9l0.5-4.5l2.3-2.9l1.8-3.9l2.6-4.2l-0.5-5.8l-1.8-2.7l-0.3-3.2l0.8-5.5l-0.5-7 l-1.3-16l-1.3-15.4l-1-11.7l3.1,0.9l1.5,1l1.1-0.3l2.1-1.9l2.8-1.6l5.1-0.2l22-2.3l5.6-0.5l1.5,16l4.3,36.8l0.6,5.8L669,271 l1.2,1.8l0.1,1.4l-2.5,1.6l-3.5,1.6l-3.2,0.6l-0.6,4.9l-4.6,3.3l-2.8,4l0.3,2.4l-0.6,1.5h-3.3l-1.6-1.6l-2.5,1.3l-2.7,1.5l0.2,3.1 l-1.2,0.3l-0.5-1l-2.2-1.5l-3.3,1.3l-1.6,3l-1.4-0.8l-1.5-1.6l-4.5,0.5l-5.6,1L618.4,300.9z"/>
+                <path id="KS" d="M503.4,325.1l-12.6,0.2l-46.1-0.5l-44.6-2.1l-24.6-1.3l4.1-64.7l21.8,0.8l40.5,1.4l44.1,0.5h5.1 l3.2,3.2l2.8,0.2l0.9,1.1v2l-1.8,1.6l-0.5,2.6l2.2,3.6l2.5,3.1l2.5,2l1.1,11.2L503.4,325.1z"/>
+                <path id="KY" d="M721.8,297.8l-2.3,2.7l-4.2,3.6L711,310l-1.8,1.8v2.1l-3.9,2.1l-5.7,3.4l-3.5,0.4l-51.9,4.9 l-15.8,1.8l-4.6,0.5l-3.9,0l-0.2,4.2l-8.2,0.1l-7,0.6l-10.4,0.2l1.9-0.2l2.2-1.8l2.1-1.1l0.2-3.2l0.9-1.8l-1.6-2.5l0.8-1.9l2.3-1.8 l2.1-0.6l2.7,1.3l3.6,1.3l1.1-0.3l0.2-2.3l-1.3-2.4l0.3-2.3l1.9-1.5l2.6-0.6l1.6-0.6l-0.8-1.8l-0.6-1.9l1.1-0.8l1.1-3.3l3-1.7 l5.8-1l3.6-0.5l1.5,1.9l1.8,0.8l1.8-3.2l2.9-1.5l1.9,1.6l0.8,1.1l2.1-0.5l-0.2-3.4l2.9-1.6l1.1-0.8l1.1,1.6h4.7l0.8-2.1l-0.3-2.3 l2.9-3.6l4.7-3.9l0.5-4.5l2.7-0.3l3.9-1.8l2.7-1.9l-0.3-1.9l-1.5-1.5l0.6-2.2l4.1-0.2l2.4-0.8l2.9,1.6l1.6,4.4l5.8,0.3l1.8,1.8 l2.1,0.2l2.4-1.5l3.1,0.5l1.3,1.5l2.7-2.6l1.8-1.3h1.6l0.6,2.7l1.8,1l2.4,2.2l0.2,5.5l0.8,1.6l2.6,1.5l0.6,2.3l2.9,3.7l2.6,2.7 L721.8,297.8z"/>
+                <path id="LA" d="M602.2,473l-1-2.6l-1.1-3.1l-3.3-3.5l0.9-6.8l-0.1-1.1l-1.3,0.3l-8.2,0.9l-25,0.5l-0.7-2.4l0.9-8.5 l3.3-5.9l5-8.7l-0.6-2.4l1.3-0.7l0.5-2l-2.3-2.1l-0.1-1.9l-1.8-4.3l-0.5-5.9l-9.7,0.1l-19.2,0.9l-22.2,0l0,9.6l0.7,9.4l0.7,3.9 l2.5,4.1l0.9,5l4.3,5.5l0.2,3.2l0.7,0.7l-0.7,8.5l-3,5l1.6,2.1l-0.7,2.5l-0.7,7.3l-1.4,3.2l0.1,3.6l4.7-1.5l8.1-0.3l10.3,3.6 l6.5,1.1l3.7-1.5l3.2,1.1l3.2,1l0.8-2.1l-3.2-1.1l-2.6,0.5l-2.7-1.6c0,0,0.2-1.3,0.8-1.5c0.6-0.2,3.1-1,3.1-1l1.8,1.5l1.8-1 l3.2,0.6l1.5,2.4l0.3,2.3l4.5,0.3l1.8,1.8l-0.8,1.6l-1.3,0.8l1.6,1.6l8.4,3.6l3.6-1.3l1-2.4l2.6-0.6l1.8-1.5l1.3,1l0.8,2.9 l-2.3,0.8l0.6,0.6l3.4-1.3l2.3-3.4l0.8-0.5l-2.1-0.3l0.8-1.6l-0.2-1.5l2.1-0.5l1.1-1.3l0.6,0.8c0,0-0.2,3.1,0.6,3.1 c0.8,0,4.2,0.6,4.2,0.6l4,1.9l1,1.5h2.9l1.1,1l2.3-3.1v-1.5h-1.3l-3.4-2.7l-5.8-0.8l-3.2-2.3l1.1-2.7l2.3,0.3l0.2-0.6l-1.8-1v-0.5 h3.2l1.8-3.1l-1.3-1.9l-0.3-2.7l-1.5,0.2l-1.9,2.1l-0.6,2.6l-3.1-0.6l-1-1.8l1.8-1.9l2-1.8L602.2,473z"/>
+                <path id="MA" d="M900,173.9l2.2-0.7l0.5-1.7l1,0.1l1,2.3l-1.3,0.5l-3.9,0.1L900,173.9z M890.6,174.7l2.3-2.6h1.6 l1.8,1.5l-2.4,1l-2.2,1L890.6,174.7z M855.8,152.7l17.5-4.2l2.3-0.6l2.1-3.2l3.7-1.7l2.9,4.4l-2.4,5.2l-0.3,1.5l1.9,2.6l1.1-0.8 h1.8l2.3,2.6l3.9,6l3.6,0.5l2.3-1l1.8-1.8l-0.8-2.7l-2.1-1.6l-1.5,0.8l-1-1.3l0.5-0.5l2.1-0.2l1.8,0.8l1.9,2.4l1,2.9l0.3,2.4 l-4.2,1.5l-3.9,1.9l-3.9,4.5l-1.9,1.5v-1l2.4-1.5l0.5-1.8l-0.8-3.1l-2.9,1.5l-0.8,1.5l0.5,2.3l-2.1,1l-2.7-4.5l-3.4-4.4l-2.1-1.8 l-6.5,1.9l-5.1,1.1l-21.8,4.8l-0.4-4.9l0.6-10.6l5.2-0.9L855.8,152.7z"/>
+                <path id="MD" d="M837,255.3l-6.1,1.3l-5.8,0.2l-1.8-7.1l-2.1-9.7l-2.3-5.7l-1.3-4.4l-7.5,1.6l-14.9,2.8l-37.5,7.6 l1.1,5l1,5.7l0.3-0.3l2.1-2.4l2.3-2.6l2.4-0.6l1.5-1.5l1.8-2.6l1.3,0.6l2.9-0.3l2.6-2.1l2-1.5l1.8-0.5l1.6,1.1l2.9,1.5l1.9,1.8 l1.2,1.5l4.1,1.7v2.9l5.5,1.3l1.1,0.5l1.4-2l2.9,2l-1.3,2.5l-0.8,4l-1.8,2.6v2.1l0.6,1.8l5.1,1.4l4.3-0.1l3.1,1l2.1,0.3l1-2.1 l-1.5-2.1v-1.8l-2.4-2.1l-2.1-5.5l1.3-5.3l-0.2-2.1l-1.3-1.3c0,0,1.5-1.6,1.5-2.3c0-0.6,0.5-2.1,0.5-2.1l1.9-1.3l1.9-1.6l0.5,1 l-1.5,1.6l-1.3,3.7l0.3,1.1l1.8,0.3l0.5,5.5l-2.1,1l0.3,3.6l0.5-0.2l1.1-1.9l1.6,1.8l-1.6,1.3l-0.3,3.4l2.6,3.4l3.9,0.5l1.6-0.8 l3.2,4.2l1.4,0.5l6.7-2.8l2-4L837,255.3z M820.3,264.3l1.1,2.5l0.2,1.8l1.1,1.9c0,0,0.9-0.9,0.9-1.2c0-0.3-0.7-3.1-0.7-3.1 l-0.7-2.3L820.3,264.3z"/>
+                <path id="ME" d="M923.2,77.3l1.9,2.1l2.3,3.7v1.9l-2.1,4.7l-1.9,0.6l-3.4,3.1l-4.8,5.5c0,0-0.6,0-1.3,0 c-0.6,0-1-2.1-1-2.1l-1.8,0.2l-1,1.5l-2.4,1.5l-1,1.5l1.6,1.5l-0.5,0.6l-0.5,2.7l-1.9-0.2v-1.6l-0.3-1.3l-1.5,0.3l-1.8-3.2 l-2.1,1.3l1.3,1.5l0.3,1.1l-0.8,1.3l0.3,3.1l0.2,1.6l-1.6,2.6l-2.9,0.5l-0.3,2.9l-5.3,3.1l-1.3,0.5l-1.6-1.5l-3.1,3.6l1,3.2 l-1.5,1.3l-0.2,4.4l-1.1,6.3l-2.5-1.2l-0.5-3.1l-3.9-1.1l-0.3-2.7l-7.3-23.4l-4.2-13.6l1.4-0.1l1.5,0.4v-2.6l0.8-5.5l2.6-4.7l1.5-4 l-1.9-2.4v-6l0.8-1l0.8-2.7l-0.2-1.5l-0.2-4.8l1.8-4.8l2.9-8.9l2.1-4.2h1.3l1.3,0.2v1.1l1.3,2.3l2.7,0.6l0.8-0.8v-1l4-2.9l1.8-1.8 l1.5,0.2l6,2.4l1.9,1l9.1,29.9h6l0.8,1.9l0.2,4.8l2.9,2.3h0.8l0.2-0.5l-0.5-1.1L923.2,77.3z M902.3,107.5l1.5-1.5l1.4,1.1 l0.6,2.4l-1.7,0.9L902.3,107.5z M909,101.6l1.8,1.9c0,0,1.3,0.1,1.3-0.2s0.2-2,0.2-2l0.9-0.8l-0.8-1.8l-2,0.7L909,101.6z"/>
+                <path id="MI" d="M581.6,82.1l1.8-2.1l2.2-0.8l5.4-3.9l2.3-0.6l0.5,0.5l-5.1,5.1l-3.3,1.9l-2.1,0.9L581.6,82.1z M667.8,114.2l0.6,2.5l3.2,0.2l1.3-1.2c0,0-0.1-1.5-0.4-1.6c-0.3-0.2-1.6-1.9-1.6-1.9l-2.2,0.2l-1.6,0.2l-0.3,1.1L667.8,114.2z M697.9,177.2l-3.2-8.2l-2.3-9.1l-2.4-3.2l-2.6-1.8l-1.6,1.1l-3.9,1.8l-1.9,5l-2.7,3.7l-1.1,0.6l-1.5-0.6c0,0-2.6-1.5-2.4-2.1 c0.2-0.6,0.5-5,0.5-5l3.4-1.3l0.8-3.4l0.6-2.6l2.4-1.6l-0.3-10l-1.6-2.3l-1.3-0.8l-0.8-2.1l0.8-0.8l1.6,0.3l0.2-1.6L676,131 l-1.3-2.6h-2.6l-4.5-1.5l-5.5-3.4h-2.7l-0.6,0.6l-1-0.5l-3.1-2.3l-2.9,1.8l-2.9,2.3l0.3,3.6l1,0.3l2.1,0.5l0.5,0.8l-2.6,0.8 l-2.6,0.3l-1.5,1.8l-0.3,2.1l0.3,1.6l0.3,5.5l-3.6,2.1l-0.6-0.2v-4.2l1.3-2.4l0.6-2.4l-0.8-0.8l-1.9,0.8l-1,4.2l-2.7,1.1l-1.8,1.9 l-0.2,1l0.6,0.8l-0.6,2.6l-2.3,0.5v1.1l0.8,2.4l-1.1,6.1l-1.6,4l0.6,4.7l0.5,1.1l-0.8,2.4l-0.3,0.8l-0.3,2.7l3.6,6l2.9,6.5l1.5,4.8 l-0.8,4.7l-1,6l-2.4,5.2l-0.3,2.7l-3.3,3.1l4.4-0.2l21.4-2.3l7.3-1l0.1,1.7l6.9-1.2l10.3-1.5l3.9-0.5l0.1-0.6l0.2-1.5l2.1-3.7 l2-1.7l-0.2-5.1l1.6-1.6l1.1-0.3l0.2-3.6l1.5-3l1.1,0.6l0.2,0.6l0.8,0.2l1.9-1L697.9,177.2z M567.5,111.2l0.7-0.6l2.7-0.8l3.6-2.3 v-1l0.6-0.6l6-1l2.4-1.9l4.4-2.1l0.2-1.3l1.9-2.9l1.8-0.8l1.3-1.8l2.3-2.3l4.4-2.4l4.7-0.5l1.1,1.1l-0.3,1l-3.7,1l-1.5,3.1 l-2.3,0.8l-0.5,2.4l-2.4,3.2l-0.3,2.6l0.8,0.5l1-1.1l3.6-2.9l1.3,1.3h2.3l3.2,1l1.5,1.1l1.5,3.1l2.7,2.7l3.9-0.2l1.5-1l1.6,1.3 l1.6,0.5l1.3-0.8h1.1l1.6-1l4-3.6l3.4-1.1l6.6-0.3l4.5-1.9l2.6-1.3l1.5,0.2v5.7l0.5,0.3l2.9,0.8l1.9-0.5l6.1-1.6l1.1-1.1l1.5,0.5v7 l3.2,3.1l1.3,0.6l1.3,1l-1.3,0.3l-0.8-0.3l-3.7-0.5l-2.1,0.6l-2.3-0.2l-3.2,1.5h-1.8l-5.8-1.3l-5.2,0.2l-1.9,2.6l-7,0.6l-2.4,0.8 l-1.1,3.1l-1.3,1.1l-0.5-0.2l-1.5-1.6l-4.5,2.4h-0.6l-1.1-1.6l-0.8,0.2l-1.9,4.4l-1,4l-3.2,7l-1.2-1l-1.4-1l-1.9-10.3l-3.5-1.4 l-2.1-2.3l-12.1-2.7l-2.9-1l-8.2-2.2l-7.9-1.1L567.5,111.2z"/>
+                <path id="MN" d="M471.9,128.5l-0.5-8.5l-1.8-7.3l-1.8-13.5l-0.5-9.8l-1.8-3.4l-1.6-5v-10.3l0.7-3.9l-1.8-5.5l30.1,0 l0.3-8.2l0.6-0.2l2.3,0.5l1.9,0.8l0.8,5.5l1.5,6.1l1.6,1.6h4.8l0.3,1.5l6.3,0.3v2.1h4.8l0.3-1.3l1.1-1.1l2.3-0.6l1.3,1h2.9l3.9,2.6 l5.3,2.4l2.4,0.5l0.5-1l1.5-0.5l0.5,2.9l2.6,1.3l0.5-0.5l1.3,0.2v2.1l2.6,1h3.1l1.6-0.8l3.2-3.2l2.6-0.5l0.8,1.8l0.5,1.3h1l1-0.8 l8.9-0.3l1.8,3.1h0.6l0.7-1.1l4.4-0.4l-0.6,2.3l-3.9,1.8l-9.2,4.1l-4.8,2l-3.1,2.6l-2.4,3.6l-2.3,3.9l-1.8,0.8l-4.5,5l-1.3,0.2 l-3.8,2.9l-2.8,3.2l-0.2,3l0.2,7.8l-1.6,1.6L530,128l-1.8,5.7l2.5,3.6l0.5,2.5l-1.1,3l-0.2,3.7l0.5,7.1l3.4,4.1h3l2.5,2.3l3.2,1.4 l3.7,5l7.1,5l1.8,2.1l0.2,5.7l-20.6,0.7l-60.2,0.5l-0.3-35.7l-0.5-3l-4.1-3.4l-1.1-1.8v-1.6l2.1-1.6l1.4-1.4L471.9,128.5z"/>
+                <path id="MO" d="M555.8,249.5l-2.5-3.1l-1.1-2.3l-7.8,0.7l-9.8,0.5l-25.4,0.9l-13.5,0.2l-7.9,0.1l-2.3,0.1l1.3,2.5 l-0.2,2.3l2.5,3.9l3.1,4.1l3.1,2.7l2.3,0.2l1.4,0.9v3l-1.8,1.6l-0.5,2.3l2.1,3.4l2.5,3l2.5,1.8l1.4,11.7l-0.7,35.3l0.2,4.7l0.5,5.4 l23.4-0.1l23.2-0.7l20.8-0.8l11.7-0.2l2.2,3.4l-0.7,3.3l-3.1,2.4l-0.6,1.8l5.4,0.5l3.9-0.7l1.7-5.5l0.7-5.9l2.3-2l1.7-1.5l2.1-1 l0.1-2.9l0.6-1.7l-1-1.7l-2.7,0.1l-2.2-2.6l-1.4-4.2l0.8-2.5l-1.9-3.4l-1.8-4.6l-4.8-0.8l-7-5.6l-1.7-4.1l0.8-3.2l2.1-6.1l0.5-2.9 l-1.9-1.6l-6.9-0.8l-1-1.7l-0.1-4.2l-5.5-3.4l-7-7.8l-2.3-7.3l-0.2-4.2L555.8,249.5z"/>
+                <path id="MS" d="M624.6,467l-0.3,1.3h-5.2l-1.5-0.8l-2.1-0.3l-6.8,1.9l-1.8-0.8l-2.6,4.2l-1.1,0.8l-1.1-2.5 l-1.1-3.9l-3.4-3.2l1.1-7.5l-0.7-0.9l-1.8,0.2l-8.2,0.7l-24.2,0.7l-0.5-1.6l0.7-8l3.4-6.2l5.3-9.1l-0.9-2.1h1.1l0.7-3.2l-2.3-1.8 l0.2-1.8l-2.1-4.6l-0.3-5.3l1.4-2.7l-0.4-4.3l-1.4-3l1.4-1.4l-1.4-2.1l0.5-1.8l0.9-6.2l3-2.7l-0.7-2.1l3.7-5.3l2.7-0.9v-2.5 l-0.7-1.4l2.7-5.3l2.7-1.1l0.1-3.4l8.7-0.1l24.1-1.9l4.6-0.2l0,6.4l0.2,16.7l-0.8,31l-0.2,14.1l2.7,18.8L624.6,467z"/>
+                <path id="MT" d="M356.7,122.3l0.6-11.2l2.3-24.8c0.5-5,1.1-8.5,1.4-15.4l0.9-14.6l-30.7-2.8L302,50l-29.3-4 l-32.3-5.3l-18.4-3.4l-32.7-6.9l-4.5,21.3l3.4,7.5l-1.4,4.6l1.8,4.6l3.2,1.4l4.6,10.8l2.7,3.2l0.5,1.1l3.4,1.1l0.5,2.1l-7.1,17.6 v2.5l2.5,3.2h0.9l4.8-3l0.7-1.1l1.6,0.7l-0.2,5.3l2.7,12.6l3,2.5l0.9,0.7l1.8,2.3l-0.5,3.4l0.7,3.4l1.1,0.9l2.3-2.3h2.7l3.2,1.6 l2.5-0.9h4.1l3.7,1.6l2.7-0.5l0.5-3l3-0.7l1.4,1.4l0.5,3.2l1.8,1.4l1.5-11.6l20.7,3l28.2,4l16.6,1.9l31.4,3.5l11,1.5l1.1-15.4 L356.7,122.3z"/>
+                <path id="NC" d="M832.1,298.5l1.7,4.7l3.6,6.5l2.4,2.4l0.6,2.3l-2.4,0.2l0.8,0.6l-0.3,4.2l-2.6,1.3l-0.6,2.1 l-1.3,2.9l-3.7,1.6l-2.4-0.3l-1.5-0.2l-1.6-1.3l0.3,1.3v1h1.9l0.8,1.3l-1.9,6.3h4.2l0.6,1.6l2.3-2.3l1.3-0.5l-1.9,3.6l-3.1,4.8 h-1.3l-1.1-0.5l-2.7,0.6l-5.2,2.4l-6.5,5.3l-3.4,4.7l-1.9,6.5l-0.5,2.4l-4.7,0.5l-5.5,1.3l-9.9-8.2l-12.6-7.6l-2.9-0.8l-12.6,1.5 l-4.3,0.8l-1.6-3.2l-3-2.1l-16.5,0.5l-7.3,0.8l-9.1,4.5l-6.1,2.6l-1.6,0.3l-5.8,1l-7,0.8l-6.8,0.5l0.5-4.1l1.8-1.5l2.7-0.6l0.6-3.7 l4.2-2.7l3.9-1.5l4.2-3.6l4.4-2.1l0.6-3.1l3.9-3.9l0.6-0.2c0,0,0,1.1,0.8,1.1c0.8,0,1.9,0.3,1.9,0.3l2.3-3.6l2.1-0.6l2.3,0.3 l1.6-3.6l2.9-2.6l0.5-2.1v-4l4.5,0.7l7.1-1.3l15.8-1.9l17.1-2.6l19.9-4l19.7-4.2l11.4-2.8L832.1,298.5z M836,331.5l2.6-2.5 l3.2-2.6l1.5-0.6l0.2-2l-0.6-6.1l-1.5-2.3l-0.6-1.9l0.7-0.2l2.7,5.5l0.4,4.4l-0.2,3.4l-3.4,1.5l-2.8,2.4l-1.1,1.2L836,331.5z"/>
+                <path id="ND" d="M471.3,127.7l-0.4-7.5l-2-7.3l-1.8-13.6l-0.5-9.8l-2-3.1l-1.6-5.4v-10.3l0.7-3.9l-2.1-5.5 l-28.4-0.6l-18.6-0.6l-26.5-1.3l-24.9-1.9l-1.3,14.2l-1.4,15.1l-2.3,24.9l-0.5,11l56.8,3.8L471.3,127.7z"/>
+                <path id="NE" d="M484.2,247l1.4,2.7l0.1,2.1l2.4,3.7l2.7,3.2h-5l-43.5-0.9l-40.8-0.9l-21.2-1l1.1-21.3l-33.4-2.7 l4.3-44l15.5,1L388,190l17.8,1.1l23.8,1.1l10.7-0.5l2.1,2.3l4.8,3l1.1,0.9l4.3-1.4l3.9-0.5l2.7-0.2l1.8,1.4l5,1.6l3,1.6l0.5,1.6 l0.9,2.1h1.8l0.8,0l1,5.2l2.7,8l1.2,4.6l2.1,3.8l0.5,4.9l1.4,4.3l0.5,6.5"/>
+                <path id="NH" d="M880.8,142.4l0.9-1.1l1.1-3.3l-2.5-0.9l-0.5-3.1l-3.9-1.1l-0.3-2.7l-7.3-23.4l-4.6-14.5l-0.9,0 l-0.6,1.6l-0.6-0.5l-1-1l-1.5,1.9l0,5l0.3,5.7l1.9,2.7v4l-3.7,5.1l-2.6,1.1v1.1l1.1,1.8v8.6l-0.8,9.2l-0.2,4.8l1,1.3l-0.2,4.5 l-0.5,1.8l1.5,0.9l16.4-4.7l2.3-0.6l1.5-2.6L880.8,142.4z"/>
+                <path id="NJ" d="M828.2,190.3l-2.1,2.4v3.1l-1.9,3.1l-0.2,1.6l1.3,1.3l-0.2,2.4l-2.3,1.1l0.8,2.7l0.2,1.1l2.7,0.3 l1,2.6l3.6,2.4l2.4,1.6v0.8l-3.2,3.1l-1.6,2.3l-1.5,2.7l-2.3,1.3l-1.2,0.7l-0.2,1.2l-0.6,2.6l1.1,2.2l3.2,2.9l4.8,2.3l4,0.6 l0.2,1.5l-0.8,1l0.3,2.7h0.8l2.1-2.4l0.8-4.8l2.7-4l3.1-6.5l1.1-5.5l-0.6-1.1l-0.2-9.4l-1.6-3.4l-1.1,0.8l-2.7,0.3l-0.5-0.5l1.1-1 l2.1-1.9l0.1-1.1l-0.4-3.4l0.5-2.7l-0.2-2.1l-2.6-1.1l-4.5-1l-3.9-1.1L828.2,190.3z"/>
+                <path id="NM" d="M282.7,431l-0.7-6.1l8.6,0.5l29.5,3.1l28.4,1.4l2-22.3l3.7-55.9l1.1-19.4l2,0.3l0-11.1l-32.2-2.4 l-36.9-4.4l-34.5-4.1l-4.2,30.8l-7,53.2l-3.8,26.9l-2,13.3l15.5,2l1.3-10l16.7,2.6L282.7,431z"/>
+                <path id="NV" d="M140.7,177.6l21,4.5l9.7,1.9l9.3,1.8l6.6,1.6l-0.6,5.9l-3.5,17.3l-4.1,20l-1.9,9.7l-2.2,13.3 l-3.2,16.4l-3.5,15.7l-2,10.2l-2.5,16.8l-0.5,1.1l-1.1,2.5l-1.9-0.1l-1.1-2.7l-2.7-0.5l-1.4-1l-2,0.3l-0.9,0.7l-1.3,1.3l-0.4,7 l-0.5,1.7l-0.4,12.1l-1.3,1.7l-1.9-2.3l-14.5-22.7l-19.4-29L89.6,249l-12.4-18.6l1.6-6.6l7-25.9l7.9-31.3l33.6,8.1l13.7,3"/>
+                <path id="NY" d="M828.9,189.3l-1.1-1l-2.6-0.2l-2.3-1.9l-1.6-6.1l-3.5,0.1l-2.4-2.7l-19.4,4.4l-43,8.7l-7.5,1.2 l-0.7-6.5l1.4-1.1l1.3-1.1l1-1.6l1.8-1.1l1.9-1.8l0.5-1.6l2.1-2.7l1.1-1l-0.2-1l-1.3-3.1l-1.8-0.2l-1.9-6.1l2.9-1.8l4.4-1.5l4-1.3 l3.2-0.5l6.3-0.2l1.9,1.3l1.6,0.2l2.1-1.3l2.6-1.1l5.2-0.5l2.1-1.8l1.8-3.2l1.6-1.9h2.1l1.9-1.1l0.2-2.3l-1.5-2.1l-0.3-1.5l1.1-2.1 v-1.5h-1.8l-1.8-0.8l-0.8-1.1l-0.2-2.6l5.8-5.5l0.6-0.8l1.5-2.9l2.9-4.5l2.7-3.7l2.1-2.4l2.4-1.8l3.1-1.2l5.5-1.3l3.2,0.2l4.5-1.5 l7.6-2.1l0.5,5l2.4,6.5l0.8,5.2l-1,3.9l2.6,4.5l0.8,2.1l-0.8,2.9l2.9,1.3l0.6,0.3l3.1,11l-0.5,5.1l-0.5,10.8l0.8,5.5l0.8,3.6 l1.5,7.3v8.1l-1.1,2.3l1.8,2l0.8,1.7l-1.9,1.8l0.3,1.3l1.3-0.3l1.5-1.3l2.3-2.6l1.1-0.6l1.6,0.6l2.3,0.2l7.9-3.9l2.9-2.7l1.3-1.5 l4.2,1.6l-3.4,3.6l-3.9,2.9l-7.1,5.3l-2.6,1l-5.8,1.9l-4,1.1l-1.2-0.5l-0.2-3.7l0.5-2.7l-0.2-2.1l-2.8-1.7l-4.5-1l-3.9-1.1 L828.9,189.3z"/>
+                <path id="OH" d="M731.4,195l-6.1,4.1l-3.9,2.3l-3.4,3.7l-4,3.9l-3.2,0.8l-2.9,0.5l-5.5,2.6l-2.1,0.2l-3.4-3.1 l-5.2,0.6l-2.6-1.5l-2.4-1.4l-4.9,0.7l-10.2,1.6l-7.8,1.2l1.3,14.6l1.8,13.7l2.6,23.4l0.6,4.8l4.1-0.1l2.4-0.8l3.4,1.5l2.1,4.4 l5.1,0l1.9,2.1l1.8-0.1l2.5-1.3l2.5,0.4l2,1.5l1.7-2.1l2.3-1.3l2.1-0.7l0.6,2.7l1.8,1l3.5,2.3l2.2-0.1l1.1-1.1l-0.1-1.4l1.6-1.5 l0.2-5l1-3.9l1.5-1.4l1.5,0.9l0.8,1.2l1.2-0.2l-0.4-2.4l-0.6-0.6v-2.4l1-1.3l2.3-3.4l1.3-1.5l2.1,0.5l2.3-1.6l3.1-3.4l2.3-3.9 l0.2-5.4l0.5-5v-4.7l-1.1-3.1l1-1.5l0.9-1l-1.4-9.8L731.4,195z"/>
+                <path id="OK" d="M375.3,322.6l-10.7-0.5l-6.4-0.5l0.3,0.2l-0.7,10.4l22,1.4l32.1,1.3l-2.3,24.4l-0.5,17.8l0.2,1.6 l4.3,3.7l2.1,1.1l0.7-0.2l0.7-2.1l1.4,1.8h2.1v-1.4l2.7,1.4l-0.5,3.9l4.1,0.2l2.5,1.1l4.1,0.7l2.5,1.8l2.3-2.1l3.4,0.7l2.5,3.4h0.9 v2.3l2.3,0.7l2.3-2.3l1.8,0.7h2.5l0.9,2.5l4.8,1.8l1.4-0.7l1.8-4.1h1.1l1.1,2.1l4.1,0.7l3.7,1.4l3,0.9l1.8-0.9l0.7-2.5h4.3l2.1,0.9 l2.7-2.1h1.1l0.7,1.6h4.1l1.6-2.1l1.8,0.5l2.1,2.5l3.2,1.8l3.2,0.9l1.9,1.1l-0.4-37.2l-1.4-11l-0.2-8.9l-1.4-6.5l-0.8-7.2l-0.1-3.8 l-12.1,0.3l-46.4-0.5l-45-2.1L375.3,322.6z"/>
+                <path id="OR" d="M140.2,176.8l4.3-17.9l4.7-17.9l1.1-4.2l2.4-5.6l-0.6-1.2l-2.5,0l-1.3-1.7l0.5-1.5l0.5-3.2l4.5-5.5 l1.8-1.1l1.1-1.1l1.5-3.6l4-5.7l3.6-3.9l0.2-3.5l-3.3-2.5l-1.2-4.5l-13.2-3.7l-15.1-3.5l-15.4,0.1l-0.5-1.4l-5.5,2.1l-4.5-0.6 l-2.4-1.6l-1.3,0.7L99,84l-1.7-1.3l-5.3-2h-0.8l-4.3-1.4l-1.9,1.8l-6.2-0.3l-5.9-4.1l0.7-0.8l0.2-7.8l-2.3-3.9l-4.1-0.6 l-0.7-2.5l-2.4-0.5l-5.8,2.1l-2.3,6.5l-3.2,10l-3.2,6.5l-5,14.1l-6.5,13.6l-8.1,12.6l-1.9,2.9l-0.8,8.6l-1.3,6l2.7,3.5l6.7,2.3 l11.6,3.3l7.9,2.5l12.4,3.6l13.3,3.6l13.2,3.6"/>
+                <path id="PA" d="M822.2,226.3l1.1-0.6l2.3-0.6l1.5-2.7l1.6-2.3l3.2-3.1v-0.8l-2.4-1.6l-3.6-2.4l-1-2.6l-2.7-0.3 l-0.2-1.1l-0.8-2.7l2.3-1.1l0.2-2.4l-1.3-1.3l0.2-1.6l1.9-3.1v-3.1l2.3-2.4l0.2-1.1l-2.6-0.2l-2.3-1.9l-2.4-5.3l-3-0.9l-2.3-2.1 l-18.6,4l-43,8.7l-8.9,1.5l-0.5-7.1l-5.5,5.6l-1.3,0.5l-4.2,3l2.9,19.1l2.9,9.5l3.6,19.3l3.3-0.6l11.9-1.5l37.9-7.7l14.9-2.8 l8.3-1.6l0.3-0.2l2.1-1.6L822.2,226.3z"/>
+                <path id="RI" d="M874.1,179.8l-0.5-4.2l-0.8-4.4l-1.7-5.9l5.7-1.5l1.6,1.1l3.4,4.4l2.9,4.4l-2.9,1.5l-1.3-0.2 l-1.1,1.8l-2.4,1.9L874.1,179.8z"/>
+                <path id="SC" d="M761.2,412.9l-1.8,1l-2.6-1.3l-0.6-2.1l-1.3-3.6l-2.3-2.1l-2.6-0.6l-1.6-4.8l-2.7-6l-4.2-1.9 l-2.1-1.9l-1.3-2.6L736,385l-2.3-1.3l-2.3-2.9l-3.1-2.3l-4.5-1.8l-0.5-1.5l-2.4-2.9l-0.5-1.5l-3.4-5.2l-3.4,0.2l-4-2.4l-1.3-1.3 l-0.3-1.8l0.8-1.9l2.3-1l-0.3-2.1l6.1-2.6l9.1-4.5l7.3-0.8l16.5-0.5l2.3,1.9l1.6,3.2l4.4-0.5l12.6-1.5l2.9,0.8l12.6,7.6l10.1,8.1 l-5.4,5.5l-2.6,6.1l-0.5,6.3l-1.6,0.8l-1.1,2.7l-2.4,0.6l-2.1,3.6l-2.7,2.7l-2.3,3.4l-1.6,0.8l-3.6,3.4l-2.9,0.2l1,3.2l-5,5.5 L761.2,412.9z"/>
+                <path id="SD" d="M472.8,203.2l-1-1.1l-1.5-3.6l1.8-3.7l1.1-5.6l-2.6-2.1l-0.3-2.7l0.6-3l2.2-0.8l0.3-5.7l-0.1-30.1 l-0.6-3l-4.1-3.6l-1-2v-1.9l1.9-1.3l1.5-1.9l0.2-2.7l-57.4-1.6l-56.2-3.9l-0.8,5.3l-1.6,15.9l-1.3,17.9l-1.6,24.6l16,1l19.6,1.1 l18,1.3l23.8,1.3l10.7-0.8l2.9,2.3l4.3,3l1,0.8l3.5-0.9l4-0.3l2.7-0.1l3.1,1.2l4.5,1.4l3.1,1.8l0.6,1.9l0.9,1.9l0.7-0.5 L472.8,203.2z"/>
+                <path id="TN" d="M697.1,320.6l-51.9,5l-15.8,1.8l-4.6,0.5l-3.9,0v3.9l-8.4,0.5l-7,0.6l-11.1,0.1l-0.3,5.8l-2.1,6.3 l-1,3l-1.3,4.4l-0.3,2.6l-4,2.3l1.5,3.6l-1,4.4l-1,0.8l7.3-0.2l24.1-1.9l5.3-0.2l8.1-0.5l27.8-2.6l10.2-0.8l8.4-1l8.4-1.1l4.8-0.8 l-0.1-4.5l1.8-1.5l2.7-0.6l0.6-3.7l4.2-2.7l3.9-1.5l4.2-3.6l4.4-2.1l0.9-3.5l4.3-3.9l0.6-0.2c0,0,0,1.1,0.8,1.1s1.9,0.3,1.9,0.3 l2.3-3.6l2.1-0.6l2.3,0.3l1.6-3.6l2.1-2.2l0.6-1l0.2-3.9l-1.5-0.3l-2.4,1.9l-7.9,0.2l-12,1.9L697.1,320.6z"/>
+                <path id="TX" d="M357.1,333.4l22.7,1.1l31.1,1.1l-2.3,23.5l-0.3,18.2l0.1,2.1l4.3,3.8l1.7,0.8l1.8,0.3l0.7-1.3 l0.9,0.9l1.7,0.5l1.6-0.7l1.1,0.4l-0.3,3.4l4.3,1l2.7,0.8l4,0.5l2.2,1.8l3.2-1.6l2.8,0.4l2,2.8l1.1,0.3l-0.2,2l3.1,1.2l2.8-1.8 l1.5,0.4l2.4,0.2l0.4,1.9l4.6,2l2.7-0.2l2-4.1h0.3l1.1,1.9l4.4,1l3.3,1.2l3.3,0.8l2.1-0.8l0.8-2.5h3.7l1.9,0.8l3.1-1.6h0.7l0.4,1.1 h4.3l2.4-1.3l1.7,0.3l1.4,1.9l2.9,1.7l3.5,1.1l2.7,1.4l2.4,1.6l3.3-0.9l1.9,1l0.5,10.1l0.3,9.7l0.7,9.5l0.5,4l2.7,4.6l1.1,4.1 l3.9,6.3l0.5,2.9l0.5,1l-0.7,7.5l-2.7,4.4l1,2.9l-0.4,2.5l-0.8,7.3l-1.4,2.7l0.6,4.4l-5.7,1.6l-9.9,4.5l-1,1.9l-2.6,1.9l-2.1,1.5 l-1.3,0.8l-5.7,5.3l-2.7,2.1l-5.3,3.2l-5.7,2.4l-6.3,3.4l-1.8,1.5l-5.8,3.6l-3.4,0.6l-3.9,5.5l-4,0.3l-1,1.9l2.3,1.9l-1.5,5.5 l-1.3,4.5l-1.1,3.9l-0.8,4.5l0.8,2.4l1.8,7l1,6.1l1.8,2.7l-1,1.5l-3.1,1.9l-5.7-3.9l-5.5-1.1l-1.3,0.5l-3.2-0.6l-4.2-3.1l-5.2-1.1 l-7.6-3.4l-2.1-3.9l-1.3-6.5l-3.2-1.9l-0.6-2.3l0.6-0.6l0.3-3.4l-1.3-0.6l-0.6-1l1.3-4.4l-1.6-2.3l-3.2-1.3l-3.4-4.4l-3.6-6.6 l-4.2-2.6l0.2-1.9l-5.3-12.3l-0.8-4.2l-1.8-1.9l-0.2-1.5l-6-5.3l-2.6-3.1v-1.1l-2.6-2.1l-6.8-1.1l-7.4-0.6l-3.1-2.3l-4.5,1.8 l-3.6,1.5l-2.3,3.2l-1,3.7l-4.4,6.1l-2.4,2.4l-2.6-1l-1.8-1.1l-1.9-0.6l-3.9-2.3v-0.6l-1.8-1.9l-5.2-2.1l-7.4-7.8l-2.3-4.7v-8.1 l-3.2-6.5l-0.5-2.7l-1.6-1l-1.1-2.1l-5-2.1l-1.3-1.6l-7.1-7.9l-1.3-3.2l-4.7-2.3l-1.5-4.4l-2.6-2.9l-1.9-0.5l-0.6-4.7l8,0.7l29,2.7 l29.3,1.6l2.3-23.8l3.9-55.6l1.6-18.7l1.4,0 M457.2,567.3l-0.6-7.1l-2.7-7.2l-0.6-7l1.5-8.2l3.3-6.9l3.5-5.4l3.2-3.6l0.6,0.2 l-4.8,6.6l-4.4,6.5l-2,6.6l-0.3,5.2l0.9,6.1l2.6,7.2l0.5,5.2l0.2,1.5L457.2,567.3z"/>
+                <path id="UT" d="M253,309.3l-24.6-3.5l-26.6-4.9l-33.8-6l1.6-9.2l3.2-15.2L176,254l2.2-13.6l1.9-8.9l3.8-20.5 l3.5-17.5l1.1-5.6l12.7,2.3l12,2.1l10.3,1.8l8.3,1.4l3.7,0.5l-1.5,10.6l-2.3,13.2l7.8,0.9l16.4,1.8l8.2,0.9l-2.1,22l-3.2,22.6 l-3.8,27.8l-1.7,11.1L253,309.3z"/>
+                <path id="VA" d="M828.9,269.2l-0.1-1.9l6.5-2.5l-0.8,3.2l-2.9,3.8l-0.4,4.6l0.5,3.4l-1.8,5l-2.2,1.9l-1.5-4.6 l0.4-5.4l1.6-4.2L828.9,269.2z M831.2,297.5L773,310.1l-37.4,5.3l-6.7-0.4l-2.6,1.9l-7.3,0.2l-8.4,1l-8.9,1l8.5-4.9l0-2.1 l1.5-2.1l10.6-11.5l3.9,4.5l3.8,1l2.5-1.1l2.2-1.3l2.5,1.3l3.9-1.4l1.9-4.6l2.6,0.5l2.9-2.1l1.8,0.5l2.8-3.7l0.3-2.1l-1-1.3l1-1.9 l5.3-12.3l0.6-5.7l1.2-0.5l2.2,2.4l3.9-0.3l1.9-7.6l2.8-0.6l1-2.7l2.6-2.3l1.3-2.3l1.5-3.4l0.1-5.1l9.8,3.8 c0.7,0.3,0.7-4.8,0.7-4.8l4.1,1.4l-0.5,2.6l8.2,2.9l1.3,1.8l-0.9,3.7l-1.3,1.3l-0.5,1.7l0.5,2.4l2,1.3l3.9,1.4l2.9,1l4.9,0.9 l2.2,2.1l3.2,0.4l0.9,1.2l-0.4,4.7l1.4,1.1l-0.5,1.9l1.2,0.8l-0.2,1.4l-2.7-0.1l0.1,1.6l2.3,1.5l0.1,1.4l1.8,1.8l0.5,2.5l-2.6,1.4 l1.6,1.5l5.8-1.7L831.2,297.5z"/>
+                <path id="VT" d="M844.3,153.7l-0.8-5.7l-2.4-10l-0.6-0.3l-2.9-1.3l0.8-2.9l-0.8-2.1l-2.7-4.6l1-3.9l-0.8-5.2 l-2.4-6.5l-0.8-4.9l26.2-6.7l0.3,5.8l1.9,2.7v4l-3.7,4l-2.6,1.1v1.1l1.1,1.8v8.6l-0.8,9.2l-0.2,4.8l1,1.3l-0.2,4.5l-0.5,1.8 l0.7,1.6l-7,1.4L844.3,153.7z"/>
+                <path id="WA" d="M93.6,6.4l4.4,1.5l9.7,2.7l8.6,1.9l20,5.7l23,5.7l15.2,3.4l-1,3.9l-4.1,13.8l-4.5,20.8 l-3.2,16.1l-0.4,9.4l-13.2-3.9l-15.6-3.4l-13.7,0.6l-1.6-1.5l-5.3,1.9l-4-0.3l-2.7-1.8l-1.6,0.5l-4.2-0.2l-1.9-1.4l-4.8-1.7 l-1.4-0.2l-5-1.3l-1.8,1.5l-5.7-0.3l-4.8-3.8l0.2-0.8l0.1-7.9l-2.1-3.9l-4.1-0.7l-0.4-2.4l-2.5-0.6l-2.9-0.5l-1.8,1l-2.3-2.9 l0.3-2.9l2.7-0.3l1.6-4l-2.6-1.1l0.2-3.7l4.4-0.6l-2.7-2.7l-1.5-7.1l0.6-2.9v-7.9l-1.8-3.2l2.3-9.4l2.1,0.5l2.4,2.9l2.7,2.6 l3.2,1.9l4.5,2.1l3.1,0.6l2.9,1.5l3.4,1l2.3-0.2v-2.4l1.3-1.1l2.1-1.3l0.3,1.1l0.3,1.8l-2.3,0.5l-0.3,2.1l1.8,1.5l1.1,2.4l0.6,1.9 l1.5-0.2l0.2-1.3l-1-1.3l-0.5-3.2l0.8-1.8l-0.6-1.5V19l1.8-3.6l-1.1-2.6l-2.4-4.8l0.3-0.8L93.6,6.4z M84.1,12.3l2-0.2 l0.5,1.4l1.5-1.6h2.3l0.8,1.5l-1.5,1.7l0.6,0.8l-0.7,2l-1.4,0.4c0,0-0.9,0.1-0.9-0.2s1.5-2.6,1.5-2.6l-1.7-0.6l-0.3,1.5l-0.7,0.6 l-1.5-2.3L84.1,12.3z"/>
+                <path id="WI" d="M612.9,197.2l0.4-3l-1.6-4.5l-0.6-6.1l-1.1-2.4l1-3.1l0.8-2.9l1.5-2.6l-0.6-3.4l-0.6-3.6l0.5-1.8 l1.9-2.4l0.2-2.7l-0.8-1.3l0.6-2.6l0.5-3.2l2.7-5.7l2.9-6.8l0.2-2.3l-0.3-1l-0.8,0.5l-4.2,6.3l-2.7,4l-1.9,1.8l-0.8,2.3l-1.5,0.8 l-1.1,1.9l-1.5-0.3l-0.2-1.8l1.3-2.4l2.1-4.7l1.8-1.6l1.1-2.3l-1.6-0.9l-1.4-1.4l-1.6-10.3l-3.7-1.1l-1.4-2.3l-12.6-2.7l-2.5-1.1 l-8.2-2.3l-8.2-1.1l-4.2-5.4l-0.5,1.3l-1.1-0.2l-0.6-1.1l-2.7-0.8l-1.1,0.2l-1.8,1l-1-0.6l0.6-1.9l1.9-3.1l1.1-1.1l-1.9-1.5 l-2.1,0.8l-2.9,1.9l-7.4,3.2l-2.9,0.6l-2.9-0.5l-1-0.9l-2.1,2.8l-0.2,2.7v8.5l-1.1,1.6l-5.3,3.9l-2.3,5.9l0.5,0.2l2.5,2.1l0.7,3.2 l-1.8,3.2v3.9l0.5,6.6l3,3h3.4l1.8,3.2l3.4,0.5l3.9,5.7l7.1,4.1l2.1,2.7l0.9,7.4l0.7,3.3l2.3,1.6l0.2,1.4l-2.1,3.4l0.2,3.2l2.5,3.9 l2.5,1.1l3,0.5l1.3,1.4l9.2,0l26.1-1.5L612.9,197.2z"/>
+                <path id="WV" d="M756.4,242.2l1.1,4.9l1.1,6.9l3.6-2.7l2.3-3.1l2.5-0.6l1.5-1.5l1.8-2.6l1.2,0.6l2.9-0.3l2.6-2.1 l2-1.5l1.8-0.5l1.3,1l2.2,1.1l1.9,1.8l1.4,1.3l-0.1,4.7l-5.7-3.1l-4.5-1.8l-0.2,5.3l-0.5,2.1l-1.6,2.7l-0.6,1.6l-3.1,2.4l-0.5,2.3 l-3.4,0.3l-0.3,3.1l-1.1,5.5h-2.6l-1.3-0.8l-1.6-2.7l-1.8,0.2l-0.3,4.4l-2.1,6.6l-5,10.8l0.8,1.3l-0.2,2.7l-2.1,1.9l-1.5-0.3 l-3.2,2.4l-2.6-1l-1.8,4.7c0,0-3.7,0.8-4.4,1c-0.6,0.2-2.4-1.3-2.4-1.3l-2.4,2.3l-2.6,0.6l-2.9-0.8l-1.3-1.3l-2.2-3l-3.1-2 l-2.6-2.7l-2.9-3.7l-0.6-2.3l-2.6-1.5l-0.8-1.6l-0.2-5.3l2.2-0.1l1.9-0.8l0.2-2.7l1.6-1.5l0.2-5l1-3.9l1.3-0.6l1.3,1.1l0.5,1.8 l1.8-1l0.5-1.6l-1.1-1.8v-2.4l1-1.3l2.3-3.4l1.3-1.5l2.1,0.5l2.3-1.6l3.1-3.4l2.3-3.9l0.3-5.7l0.5-5v-4.7l-1.1-3.1l1-1.5l1.3-1.3 l3.5,19.8l4.6-0.8L756.4,242.2z"/>
+                <path id="WY" d="M354.3,143.8l-10.5-0.8l-32.1-3.3l-16.2-2.1l-28.3-4.1l-19.9-3l-1.4,11.2l-3.8,24.3l-5.3,30.4 l-1.5,10.5l-1.7,11.9l6.5,0.9l25.9,2.5l20.6,2.3l36.8,4.1l23.8,2.9l4.5-44.2l1.4-25.4L354.3,143.8z"/>
+                <circle id="DC" fill="#cbd5e1" stroke="#FFFFFF" stroke-width="1.5" cx="801.3" cy="251.8" r="5"/>
+            </g>
+            <path id="frames" fill="none" stroke="#A9A9A9" stroke-width="2" d="M215,493v55l36,45 M0,425h147l68,68h85l54,54v46"/>
+            
+            <!-- LABELS GROUP -->
+            <g id="labels">
+                <!-- Large States Inside Labels -->
+                <text x="650" y="420" class="state-label">AL</text>
+                <text x="120" y="500" class="state-label">AK</text>
+                <text x="195" y="340" class="state-label">AZ</text>
+                <text x="548" y="375" class="state-label">AR</text>
+                <text x="80" y="280" class="state-label">CA</text>
+                <text x="310" y="265" class="state-label">CO</text>
+                <text x="740" y="475" class="state-label">FL</text>
+                <text x="710" y="400" class="state-label">GA</text>
+                <text x="300" y="540" class="state-label">HI</text>
+                <text x="180" y="160" class="state-label">ID</text>
+                <text x="600" y="250" class="state-label">IL</text>
+                <text x="650" y="250" class="state-label">IN</text>
+                <text x="520" y="215" class="state-label">IA</text>
+                <text x="430" y="290" class="state-label">KS</text>
+                <text x="670" y="305" class="state-label">KY</text>
+                <text x="555" y="455" class="state-label">LA</text>
+                <text x="915" y="70" class="state-label">ME</text>
+                <text x="655" y="180" class="state-label">MI</text>
+                <text x="510" y="130" class="state-label">MN</text>
+                <text x="600" y="415" class="state-label">MS</text>
+                <text x="540" y="295" class="state-label">MO</text>
+                <text x="270" y="100" class="state-label">MT</text>
+                <text x="410" y="215" class="state-label">NE</text>
+                <text x="130" y="255" class="state-label">NV</text>
+                <text x="295" y="375" class="state-label">NM</text>
+                <text x="815" y="150" class="state-label">NY</text>
+                <text x="790" y="330" class="state-label">NC</text>
+                <text x="420" y="85" class="state-label">ND</text>
+                <text x="700" y="230" class="state-label">OH</text>
+                <text x="430" y="345" class="state-label">OK</text>
+                <text x="95" y="120" class="state-label">OR</text>
+                <text x="790" y="205" class="state-label">PA</text>
+                <text x="765" y="380" class="state-label">SC</text>
+                <text x="420" y="150" class="state-label">SD</text>
+                <text x="660" y="340" class="state-label">TN</text>
+                <text x="400" y="430" class="state-label">TX</text>
+                <text x="210" y="250" class="state-label">UT</text>
+                <text x="790" y="280" class="state-label">VA</text>
+                <text x="130" y="50" class="state-label">WA</text>
+                <text x="740" y="265" class="state-label">WV</text>
+                <text x="590" y="150" class="state-label">WI</text>
+                <text x="300" y="175" class="state-label">WY</text>
+
+                <!-- Small States with Guide Lines (Right Side) -->
+                <!-- VT -->
+                <line x1="835" y1="45" x2="840" y2="100" class="label-line" />
+                <text x="835" y="40" class="state-label small-state-label">VT</text>
+
+                <!-- NH -->
+                <line x1="865" y1="45" x2="860" y2="105" class="label-line" />
+                <text x="865" y="40" class="state-label small-state-label">NH</text>
+
+                <!-- MA -->
+                <line x1="930" y1="130" x2="890" y2="145" class="label-line" />
+                <text x="935" y="130" class="state-label small-state-label" text-anchor="start">MA</text>
+
+                <!-- RI -->
+                <line x1="930" y1="155" x2="900" y2="165" class="label-line" />
+                <text x="935" y="155" class="state-label small-state-label" text-anchor="start">RI</text>
+
+                <!-- CT -->
+                <line x1="930" y1="180" x2="880" y2="170" class="label-line" />
+                <text x="935" y="180" class="state-label small-state-label" text-anchor="start">CT</text>
+
+                <!-- NJ -->
+                <line x1="910" y1="210" x2="850" y2="200" class="label-line" />
+                <text x="915" y="210" class="state-label small-state-label" text-anchor="start">NJ</text>
+
+                <!-- DE -->
+                <line x1="910" y1="235" x2="835" y2="235" class="label-line" />
+                <text x="915" y="235" class="state-label small-state-label" text-anchor="start">DE</text>
+
+                <!-- MD -->
+                <line x1="910" y1="260" x2="820" y2="245" class="label-line" />
+                <text x="915" y="260" class="state-label small-state-label" text-anchor="start">MD</text>
+
+                <!-- DC -->
+                <line x1="910" y1="285" x2="801" y2="252" class="label-line" />
+                <text x="915" y="285" class="state-label small-state-label" text-anchor="start">DC</text>
+            </g>
+        </svg>
+        </div>
+        <div class="states-list-wrapper">
+            <div class="list-header" id="btn-toggle-list">
+                <h3><span class="material-symbols-rounded">list</span> States List</h3>
+                <span class="material-symbols-rounded" id="icon-toggle-list">expand_less</span>
+            </div>
+            <div id="states-list-container">
+                <ul class="list-of-states" id="states-list"></ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2><span class="material-symbols-rounded">description</span> Complete Permits & Escorts Information</h2>
+                <button class="modal-close" id="modal-close"><span class="material-symbols-rounded">close</span> Close</button>
+            </div>
+            
+            <div class="dimension-checker">
+                <h3><span class="material-symbols-rounded">straighten</span> Check Load Dimensions Compliance</h3>
+                <div class="dimension-inputs">
+                    <div class="dimension-input-group">
+                        <label>Overall Length</label>
+                        <div class="feet-inches-input">
+                            <input type="number" id="input-length-ft" placeholder="0" min="0">
+                            <span class="unit">ft</span>
+                            <input type="number" id="input-length-in" placeholder="0" min="0" max="11">
+                            <span class="unit">in</span>
+                        </div>
+                    </div>
+                    <div class="dimension-input-group">
+                        <label>Width</label>
+                        <div class="feet-inches-input">
+                            <input type="number" id="input-width-ft" placeholder="0" min="0">
+                            <span class="unit">ft</span>
+                            <input type="number" id="input-width-in" placeholder="0" min="0" max="11">
+                            <span class="unit">in</span>
+                        </div>
+                    </div>
+                    <div class="dimension-input-group">
+                        <label>Height</label>
+                        <div class="feet-inches-input">
+                            <input type="number" id="input-height-ft" placeholder="0" min="0">
+                            <span class="unit">ft</span>
+                            <input type="number" id="input-height-in" placeholder="0" min="0" max="11">
+                            <span class="unit">in</span>
+                        </div>
+                    </div>
+                    <div class="dimension-input-group road-type-group">
+                        <label><span class="material-symbols-rounded" style="font-size: 16px; vertical-align: middle;">road</span> Road Type</label>
+                        <select id="input-road-type" class="road-type-select">
+                            <option value="any">Any / All Roads</option>
+                            <option value="2lane">2-Lane Highway</option>
+                            <option value="4lane">4-Lane Highway</option>
+                            <option value="interstate">Interstate / Divided</option>
+                        </select>
+                    </div>
+                    <button class="btn-check-dimensions" onclick="checkAllCompliance()">
+                        <span class="material-symbols-rounded">check_circle</span> Check Compliance
+                    </button>
+                    <button class="btn-clear-dimensions" onclick="clearComplianceCheck()">Clear</button>
+                </div>
+                <div class="compliance-summary" id="compliance-summary" style="display: none;">
+                    <div class="compliance-stat compliant">
+                        <span class="material-symbols-rounded" style="color: #10b981; font-size: 28px;">check_circle</span>
+                        <div><span class="count" id="compliant-count">0</span> <span style="font-size: 0.85rem;">Legal</span></div>
+                    </div>
+                    <div class="compliance-stat permit-needed">
+                        <span class="material-symbols-rounded" style="color: #f59e0b; font-size: 28px;">description</span>
+                        <div><span class="count" id="permit-count">0</span> <span style="font-size: 0.85rem;">Permit Req.</span></div>
+                    </div>
+                    <div class="compliance-stat non-compliant">
+                        <span class="material-symbols-rounded" style="color: #ef4444; font-size: 28px;">cancel</span>
+                        <div><span class="count" id="non-compliant-count">0</span> <span style="font-size: 0.85rem;">Exceeds</span></div>
+                    </div>
+                    <div class="compliance-stat escorts-needed">
+                        <span class="material-symbols-rounded" style="color: #8b5cf6; font-size: 28px;">local_police</span>
+                        <div><span class="count" id="escorts-count">0</span> <span style="font-size: 0.85rem;">Total Escorts</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filters-bar">
+                <span>Filters:</span>
+                <button class="filter-btn active" data-filter="permits">📋 Permits</button>
+                <button class="filter-btn active" data-filter="operating">⏰ Operating Hours</button>
+                <button class="filter-btn active" data-filter="legal">📏 Legal Dimensions</button>
+                <button class="filter-btn active" data-filter="routine">📐 Routine Permit Limits</button>
+                <button class="filter-btn active" data-filter="escorts">🚨 Escort Requirements</button>
+                <div class="filter-actions">
+                    <button class="filter-action-btn select-all" onclick="selectAllFilters()">☑ Select All</button>
+                    <button class="filter-action-btn deselect-all" onclick="deselectAllFilters()">☐ Deselect All</button>
+                </div>
+                <div class="sub-filters" id="escort-sub-filters">
+                    <span>Escort Filters:</span>
+                    <button class="sub-filter-btn active" data-escort-filter="length">📏 Length</button>
+                    <button class="sub-filter-btn active" data-escort-filter="width">↔️ Width</button>
+                    <button class="sub-filter-btn active" data-escort-filter="height">📐 Height</button>
+                    <button class="sub-filter-btn active" data-escort-filter="overhang">↗️ Overhang</button>
+                    <button class="sub-filter-btn active" data-escort-filter="weight">⚖️ Weight</button>
+                    <button class="sub-filter-btn active" data-escort-filter="misc">🔧 Misc/Blade</button>
+                    <button class="sub-filter-btn active" data-escort-filter="signs">🚩 Signs/Flags</button>
+                    <button class="sub-filter-btn active" data-escort-filter="notes">📝 Notes</button>
+                    <div class="filter-actions">
+                        <button class="filter-action-btn small select-all" onclick="selectAllEscortFilters()">☑ All</button>
+                        <button class="filter-action-btn small deselect-all" onclick="deselectAllEscortFilters()">☐ None</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="states-grid" id="states-grid"></div>
+        </div>
+    </div>
+    
+    <script>
+const statePermitsData = {
+    "AL": {
+        name: "Alabama",
+        phone: "256-234-4265",
+        permits: "Alabama oversize permits are valid for five consecutive days. Must have permit prior to entering state.",
+        operatingTime: "Daylight only (one-half hour before sunrise to one-half hour after sunset) Monday through Saturday. No travel on Sundays. No travel on major holidays and Holiday weekends.",
+        legalDimensions: {
+            length: "57' trailers, 53'6\" on roads less than 12' wide, 85' overall (unless trailer exceeds 57'). Overhang: 10' front, 5' rear. Note: 60' Structural steel is exempt from permits and escorts.",
+            width: "8'6\" (8' on lanes less than 12' wide)",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "150' (maximum overhang 20')",
+            width: "16' (over 16' cannot use Interstate)",
+            height: "16'",
+            weight: "5 axles: 102,000 | 6 axles: 124,000 | 7 axles: 146,000 | 8 axles: 168,000. Maximum without special permission - Steer: 14,000 | Single: 22,000 | Tandem: 44,000 | Tridem: 66,000 | Quad: 88,000. Loads exceeding these dimensions, over 180,000 are Super Loads."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 105': 2 escorts | Trailer length over 57': 1 rear escort",
+            "Overhang: Over 5' rear overhang: 1 escort",
+            "Width: Over 12': 1 escort",
+            "Height: Over 16': 1 escort (may be needed at lower heights on some routes)",
+            "Bucket or Blade Rule: If bucket or blade protrudes past sides of trailer at 12' wide: 1 escort. 2 pilot cars required at 12' any time a blade or bucket protrudes past the edges of the trailer. Blade or bucket must be loaded to the rear.",
+            "Miscellaneous: Bulldozers, front end loaders and similar equipment shall be loaded with the blade to the rear any time the blade protrudes beyond the transporting vehicle. Overweight dozer and blade must be attached, or else hauled on separate loads if blade is detached. 60' Structural steel is exempt from permits and escorts.",
+            "Signs, Flags & Lights: 'Oversize Load' signs front and rear of any overwidth or overlength vehicle. Flags must be placed at front and rear corners of any overdimensional load or vehicle. Over 4' rear overhang requires lights at night. No sign or flag requirements for overheight only or overweight only loads."
+        ]
+    },
+    "AK": {
+        name: "Alaska",
+        phone: "907-365-1200",
+        permits: "Alaska oversize permits are valid for three days, but more time may be requested for distance or weather related issues.",
+        operatingTime: "Daylight only (one-half hour before sunset to one-half hour after sunset), Monday through Saturday. 10' wide and up to 16' high and 85' long may travel anytime. No Sunday travel.",
+        legalDimensions: {
+            length: "48' semi-trailer, 75' overall. 53' semi-trailers with no overall length limit are legal on designated highways if kingpin to center of rear group does not exceed 41'. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "15'",
+            weight: "GVW not specified. Single: 20,000 (8'1\" min spacing) | Tandem: 38,000 | Tridem: 42,000 | Quad: 50,000."
+        },
+        routineLimits: {
+            length: "Depends on route of travel, distance and bridges to be crossed.",
+            width: "Depends on route of travel, distance and bridges to be crossed.",
+            height: "Depends on route of travel, distance and bridges to be crossed.",
+            weight: "150,000 Gross. Single: 30,000 | Tandem: 56,000 | Tridem: 70,000 | Quad: 80,000"
+        },
+        escorts: [
+            "Length: Over 85': 1 escort | Over 100': 2 escorts",
+            "Overhang: Over 10' rear: 1 escort (can use extended light bar for up to 20' in lieu of escort) | Over 35': 2 escorts",
+            "Width: Over 10': 1 escort | Over 12': 2 escorts | Over 14': minimum 3 escorts",
+            "Height: Not specified",
+            "Weight: When special bridge crossing conditions such as straddling center line are enacted: 2 escorts",
+            "Miscellaneous: Permits not issued for divisible loads.",
+            "Signs, Flags & Lights: 'Oversize' signs required on any wide load. Flags required on overwidth loads/vehicles and on overhangs. Signs or flags are not required for movements that are overweight only."
+        ]
+    },
+    "AZ": {
+        name: "Arizona",
+        phone: "602-771-2960",
+        permits: "Arizona oversize permits are valid for four days. Drivers have the option of purchasing permits at most Ports of Entry.",
+        operatingTime: "Daylight hours (one-half hour before sunrise to one-half hour after sunset). Loads/vehicles not over 10' wide or 14'6\" high or not over 10' rear overhang are allowed continuous travel. Loads not over 16' wide, 16' high, 120' long and 250,000 pounds may travel on Interstate and specified state routes at night, from 3:00 am to 12:00 noon on weekends (except on holiday weekends and in curfew areas). Note: loads over 11' wide will require 1 escort to travel from 3 a.m. to noon on weekends, and loads 15' high and over will need escort with height pole.",
+        legalDimensions: {
+            length: "57' trailer on Interstate. Non-designated roads: 65' overall for over 53' semi-trailer. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "14'",
+            height: "16'",
+            weight: "Tandem: 46,000 | Tridem: 51,450-53,974 | Single: 28,000. Note: 'Class C Tridem Permit' can allow 59,168 lbs at 9' Tridem spacing. Over 14' wide, 16' high, 120' long, 250,000 lbs requires 'Class C'. Route survey may be required."
+        },
+        escorts: [
+            "Length: Over 120': 1 or more escorts",
+            "Overhang: Front or Rear over 20': 1 escort",
+            "Width: Over 14': 1 or more escorts. Some restricted routes require 2 escorts over 12' wide",
+            "Height: Over 16': 1 or more escorts",
+            "Miscellaneous: Bulldozer blades and arms over 14' wide shall be detached. Dozer blades shorter than 14' wide may be hauled without being detached if firmly supported.",
+            "Signs, Flags & Lights: All overwidth vehicles or loads exceeding 9' in width shall display 'Oversize Load' signs. All overwidth loads must be flagged with red flags 12\" square or larger on extremities. No sign or flag requirements for overheight only or overweight only loads."
+        ]
+    },
+    "AR": {
+        name: "Arkansas",
+        phone: "501-569-2381",
+        permits: "Arkansas oversize permits are valid for three days. Must have permit prior to entering state.",
+        operatingTime: "Daylight only (sunrise to sunset), seven days a week. Continuous travel may be allowed if OW only, not to exceed 108,000 pounds. Loads not exceeding 90' long (other dimensions legal) may have continuous travel. No oversize movement through metropolitan Little Rock area between 7:00 am - 9:00 am and 4:00 pm - 6:00 pm. No travel on major holidays.",
+        legalDimensions: {
+            length: "53'6\" trailer & load. 60' poles, pipes, machinery, steel beams or other objects of structural nature do not require permit for daylight travel up to 90' overall length.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 54,000."
+        },
+        routineLimits: {
+            length: "No set limit",
+            width: "16' (20' on some non-interstate routes)",
+            height: "17' (Over 16' must obtain special approval, not allowed on Interstates.)",
+            weight: "Single: 20,000 | Tandem: 46,000 | Tridem: 60,000 | Quad: 68,000. Loads exceeding these dimensions are classed as Super Loads."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 130': 2 escorts",
+            "Width: On 2-lane Highways - Over 12': 1 escort | Over 14': 2 escorts. On Interstate - Over 14': 1 escort | Over 16': 2 escorts",
+            "Height: Over 15': 1 escort with height pole",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all loads exceeding legal width, height or length. Red flags 18\" square required on rear corners. No sign or flag requirements for overweight only loads."
+        ]
+    },
+    "CA": {
+        name: "California",
+        phone: "916-322-1297",
+        permits: "California oversize permits are valid for seven days.",
+        operatingTime: "Continuous travel normally allowed if load does not require escorts and does not exceed a two-vehicle configuration. Load must be lighted for night travel. Restricted times for loads over 10' wide in major metro areas. Over 12' wide restricted to 11:00 am - 1:00 pm Monday - Friday. Holiday travel restrictions usually apply only for larger loads.",
+        legalDimensions: {
+            length: "75' (65' on non-designated highways), 48' semitrailer. Note: 53' semi-trailers not legal unless kingpin to center of rear axle does not exceed 40'. Overhang: 10', as long as length including overhang does not exceed 75' overall.",
+            width: "8'6\"",
+            height: "14' (over height not permitted on flatbed)",
+            weight: "80,000 Gross. Steer: 12,500 | Single: 20,000 | Tandem: 34,000 | Tridem: depends on axle spread."
+        },
+        routineLimits: {
+            length: "Generally up to 135'.",
+            width: "15'",
+            height: "Depends on route. Over legal height not permitted on flat-bed trailer unless load length justifies use of flatbed.",
+            weight: "Steer: 12,500 | Single: 20,000 | Tandem: 46,000 | Tridem: 58,061-60,000. Over 15' wide, 17' high or 135' long considered super loads."
+        },
+        escorts: [
+            "Length: Over 100' in LA City: 2 escorts | Over 120' to 135': 1 or more escorts",
+            "Overhang: Over 30' front or rear: 1 or more escorts",
+            "Width: Over 12': 1 or 2 escorts | Over 14'11\" on Interstate: 2 escorts | Over 16' also needs CHP escorts",
+            "Height: Over 18': 1 escort with high pole, utility clearance and route survey",
+            "Miscellaneous: Buckets, blades, counterweights do not need to be removed. Blade can be detached and hauled on same trailer with overweight dozer.",
+            "Signs, Flags & Lights: Signs and flags required on vehicles over 8'6\" wide, over 80' long, or with over 10' overhang. Signs also required when overweight only."
+        ]
+    },
+    "CO": {
+        name: "Colorado",
+        phone: "303-757-9539",
+        permits: "Colorado oversize permits are valid for five days.",
+        operatingTime: "Sunrise to Sunset. Up to 12' wide, night travel allowed with proper lighting. Over 12' wide but not over 14' wide requires escort for night running. Eisenhower Tunnel on I-70: maximum overall height 13'11\".",
+        legalDimensions: {
+            length: "57'4\" trailer & load legal on interstate or designated highways. Overhang: 4' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'6\" designated highways, 13' non-designated",
+            weight: "80,000 Gross on Interstate, 85,000 on non-Interstate. Steer: 20,000 | Single: 20,000 | Tandem: 36,000 | Tridem: 54,000"
+        },
+        routineLimits: {
+            length: "130' (four-lane highways)",
+            width: "17'",
+            height: "16' (Over 14'6\" requires survey)",
+            weight: "Single: 22,000-27,000 | Tandem: 42,000-50,000 | Tridem: 55,000-65,000. Loads exceeding 17' wide or 200,000 GVW are Super Loads."
+        },
+        escorts: [
+            "Length: Over 85' on some portions: 1 escort | Over 110' on two-lane or over 115' on four+ lanes: 1 escort",
+            "Overhang: Over 25': 1 escort",
+            "Width: Interstate over 13': 1 rear escort. Two-lane: Over 13': 1 escort | Over 15': 2 escorts",
+            "Height: Over 16': 1 escort with high pole | Over 17'6\": route survey required",
+            "Miscellaneous: Dozer blade can be detached and hauled with dozer on same trailer if load would be overweight with or without blade.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required front and rear for all oversize loads. Not required for overweight only loads. Flags required at all four corners for wide and overlength loads."
+        ]
+    },
+    "CT": {
+        name: "Connecticut",
+        phone: "860-594-2880",
+        permits: "Connecticut oversize permits are valid for three days.",
+        operatingTime: "Daylight only (one-half hour after sunrise to one-half hour before sunset), no weekends or holidays. No moves 6:30 am to 9:00 am or 4:00 pm to 6:00 pm. Loads 13'6\" wide or over 14' high can only travel Tuesday through Thursday, 9:00 am to 4:00 pm.",
+        legalDimensions: {
+            length: "48' trailer. Note: 53' semi-trailer only legal on Interstate and Designated Highways if kingpin to center of rear axle does not exceed 43'. Overhang: permit required on trailers 48' long.",
+            width: "8'6\"",
+            height: "13'6\" (Note: CT will not issue permit for overheight for any kind of building.)",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000 | Tridem: 42,500"
+        },
+        routineLimits: {
+            length: "130'",
+            width: "15'11\"",
+            height: "14' (Route survey required for height over 14')",
+            weight: "Single: 22,500 | Tandem: 45,000 | Tridem: 67,500. Over 14' wide, 14' high or 120' long is Super Load."
+        },
+        escorts: [
+            "Length: Divided Highway - Over 100': 1 escort | Over 120': 2 escorts. Undivided - Over 80': 1 escort | Over 100': 2 escorts",
+            "Overhang: Over 25': 1 escort likely",
+            "Width: Over 12': 1 escort on divided, 2 on undivided | Over 13'6\": 2 escorts | Over 15': 3 escorts",
+            "Height: Over 14': 1 escort with pole | Over 15'3\": 2+ State Police escorts",
+            "Miscellaneous: On loads up to 14' wide, blade can remain attached. CT will not issue permit for overheight on any kind of building.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on loads over 10' wide or 13'6\" high. Over 4' overhang must be flagged during day and lighted at night."
+        ]
+    },
+    "DE": {
+        name: "Delaware",
+        phone: "302-744-2700",
+        permits: "Permits are valid for five days.",
+        operatingTime: "Travel permitted sunrise to sunset including Saturday and Sunday. No travel on major holidays.",
+        legalDimensions: {
+            length: "Interstate and Designated Highways: 53' semi-trailers. 70' poles, steel, etc. including 5' rear overhang are legal. Overhang: 6' rear, 3' front.",
+            width: "8'6\" (8' on non-designated)",
+            height: "13'6\" (13' non-designated)",
+            weight: "80,000 Gross. Steer: 20,000 | Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "15'",
+            height: "15'",
+            weight: "Single: 20,000 | Tandem: 46,000 | Tridem: 69,000. Loads exceeding these dimensions or weights have to be applied for as Super Load."
+        },
+        escorts: [
+            "Length: 90' or over: 1 rear escort | 100' or over: 2 escorts | 120': 2 escorts & State Police",
+            "Overhang: Over 15': 1 escort unless permit specifies otherwise",
+            "Width: Over 13': 1 escort | Over 14': 2 escorts | Over 15': 2 escorts & State Police",
+            "Height: 15': 2 escorts | 17'6\" and over: 2 escorts & State Police",
+            "Weight: Over 120,000 pounds: 2 escorts & State Police & Bridge Survey",
+            "Miscellaneous: All loads that are reducible must be reduced. No exceptions, this includes buckets, counterweights, blades, etc.",
+            "Signs, Flags & Lights: Warning signs required for all oversize movements. Flags required at extremities on all overwidth loads."
+        ]
+    },
+    "FL": {
+        name: "Florida",
+        phone: "850-410-5777",
+        permits: "Florida oversize permits are valid for ten days.",
+        operatingTime: "One half hour before sunrise to one-half hour after sunset, including Saturday and Sunday if load is 10' wide and under and height not exceeding 14'6\". Over 10' wide but not exceeding 14' wide may travel until 12:00 noon on Saturday and Sunday. Overweight only can usually run 24/7. No movement allowed 7:00 am - 9:00 am and 4:00 pm - 6:00 pm in Hillsboro and Dade Counties.",
+        legalDimensions: {
+            length: "48' trailer (53' semi-trailer must have kingpin setting of 41'), 75' overall length. Overhang: 3' front or rear.",
+            width: "8'6\" (8' on some non-designated)",
+            height: "13'6\" (13' non-designated)",
+            weight: "80,000 Gross. Single: 22,000 | Tandem: 44,000 | Tridem: 66,000"
+        },
+        routineLimits: {
+            length: "150'",
+            width: "15'",
+            height: "15' (Route survey required for height over 15')",
+            weight: "5 axles: 112,000 | 6 axles: 122,000 | 7 axles: 142,000 | 8 axles: 160,000. Loads exceeding these are Super Loads."
+        },
+        escorts: [
+            "Length: 75' to 95': may require 1 escort",
+            "Overhang: Rear overhang up to 20' past center of last axle may require 1 escort",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 15' may require State Police escort",
+            "Height: Over 14'6\": 1 escort with high pole | Over 16': 2 escorts with high pole",
+            "Miscellaneous: Blades, buckets, counterweights may be hauled up to 16' wide only if cannot be reduced (welded parts).",
+            "Signs, Flags & Lights: Flags required on all overwidth, overheight and overlength loads. 'Oversize Load' signs required on all loads exceeding 10' wide, over legal length or 14' high."
+        ]
+    },
+    "GA": {
+        name: "Georgia",
+        phone: "844-837-5500",
+        permits: "Georgia oversize permits are valid for ten days.",
+        operatingTime: "One half hour after sunrise to one-half hour before sunset 7 days a week. Loads not exceeding 125,000 lbs with legal dimensions may have continuous travel. No movement allowed Sundays. In Atlanta area (I-285), no permit movement 7:00 am - 9:00 am and 4:00 pm - 6:00 pm Monday through Friday. No travel on major holidays.",
+        legalDimensions: {
+            length: "75' (including overhang) is legal with 48' to 53' trailer.",
+            width: "8'6\" (8' on some non-designated)",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,340 | Tandem: 34,000 | Tridem: depends on spacings."
+        },
+        routineLimits: {
+            length: "No set maximum",
+            width: "15'6\"",
+            height: "16'",
+            weight: "5 axles: 100,000 | 6 axles: 125,000 | 7 axles: 148,000 | 8 axles: 150,000. Single: 23,000 | Tandem: 46,000 | Tridem: 60,000. Loads exceeding these are Super Loads."
+        },
+        escorts: [
+            "Length: Over 75': 1 escort or 8\" amber light at each corner | Over 100': 1 escort | Over 125': 2 escorts",
+            "Width: Over 12' up to 14'8\": 1 rear escort or amber light on Interstate, 2 escorts on two-lanes | Over 14'8\" to 16': 2 escorts on two-lane, 1 on Interstate | Over 16': case-by-case",
+            "Height: Over 15'6\": 1 escort with height pole",
+            "Note: Must have GA light decal to use flashing amber light in lieu of escort",
+            "Miscellaneous: Blades over 12' must be angled. Blades up to 14' wide can be on same vehicle.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permit loads. Flags required on all four corners and extremities. Must have current Georgia Light Sticker (decal) if using flashing amber beacon."
+        ]
+    },
+    "HI": {
+        name: "Hawaii",
+        phone: "808-692-7754",
+        permits: "Hawaii oversize permits are valid for one day.",
+        operatingTime: "Daylight only, 7 days a week including holidays. Loads 12' wide and up to 80' long and 14' high, one-half hour before sunrise to one-half hour after sunset. Loads over 12' wide, 9:00 am to 2:00 pm. Loads over 15' high and/or over 175' long, 9:30 am to 1:30 pm.",
+        legalDimensions: {
+            length: "Varies by island. Oahu: 65' overall. Most islands: 48' trailer.",
+            width: "9' (for most islands)",
+            height: "14' on most roadways",
+            weight: "Varies by island. Oahu: 88,000 Gross."
+        },
+        routineLimits: {
+            length: "Varies by island and route",
+            width: "Varies by island",
+            height: "Varies by island",
+            weight: "Varies by island. Superload status determined on case-by-case basis."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 15': 2 escorts | Over 18': Police escort",
+            "Height: Over 14': 1 escort with height pole",
+            "Weight: Over 100,000 lbs: Police escort may be required",
+            "Miscellaneous: Each island has specific requirements. Contact Hawaii DOT for island-specific rules.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required. Flags required on all extremities."
+        ]
+    },
+    "ID": {
+        name: "Idaho",
+        phone: "208-334-8420",
+        permits: "Idaho oversize permits are valid for five days.",
+        operatingTime: "One half hour before sunrise to one-half hour after sunset, including Saturdays and Sundays. Up to 10' wide, 110' long or 14'6\" high, travel allowed 24/7 with safety lighting. If over 13' wide, movement prohibited 6:30 am - 8:30 am, 11:30 am - 1:30 pm, and 4:00 pm - 6:00 pm in major cities.",
+        legalDimensions: {
+            length: "53' semi-trailer on National Network, 48' trailer on non-N.N. Overhang: 4' front, 15' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: depends on spacings."
+        },
+        routineLimits: {
+            length: "110'",
+            width: "16'",
+            height: "15'6\"",
+            weight: "Single: 33,000 to 22,000 | Tandem: 56,000 to 38,500 | Tridem: 70,500 to 48,000. Loads exceeding these are Super Loads."
+        },
+        escorts: [
+            "On 2-Lane Highways - Length: Over 100': 1 escort | Width: Over 12': 1 escort | Over 14': 2 escorts | Over 16': may require 3 escorts | Height: Over 16': 1 escort",
+            "On Interstate - Length: Over 120': 1 escort | Width: Over 15': 1 escort | Over 16': may require 2 or 3 escorts | Height: Over 16': 1 escort",
+            "Overhang: Over 25' rear: 1 escort",
+            "Miscellaneous: Blades, buckets may be taken off and hauled on same load depending on route. State will determine case-by-case.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all overwidth loads. Flags required on all four corners and extremities. Overweight only loads do not require signs or flags."
+        ]
+    },
+    "IL": {
+        name: "Illinois",
+        phone: "217-785-1477",
+        permits: "Permits are valid for five days.",
+        operatingTime: "Permit loads up to 12' wide, 13'6\" high, 200' long authorized 24/7 with civilian escort when traveling during darkness. Permit loads up to 14'6\" wide, up to 15' high, up to 200' long can travel seven days a week, one-half hour before sunrise to sunset. Over 14'6\" wide up to 16' wide limited to 9:00 am to 3:00 pm Monday-Friday in certain counties. No travel from noon day before major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer on designated highways, 65' overall on non-designated. Kingpin to center of rear axle not over 45'6\". Overhang: 3' front, 4' rear.",
+            width: "8'6\" on designated highways, 8' on non-designated",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,500"
+        },
+        routineLimits: {
+            length: "145'",
+            width: "14'6\"",
+            height: "15' (no interstate routing over 15'9\" height)",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 60,000 | Quad: 60,000 standard, up to 100,000 with superload permit."
+        },
+        escorts: [
+            "Length: Over 110': 1 escort | Over 145': 3 escorts | Over 200': State Police",
+            "Width: Over 14'6\": 1 escort | Over 16': 3 escorts | Over 18': State Police escorts",
+            "Height: Over 14'6\": 1 escort w/ high pole | Over 16': route survey & 1 escort | Over 18': 2 escorts & State Police",
+            "Note: Loads exceeding any two of the above dimensions: 2 escorts",
+            "Miscellaneous: Blades, buckets, counterweights may be attached. Combination loads cannot be permitted for two overdimensions on two different pieces.",
+            "Signs, Flags & Lights: Flags required on extremities of all oversize vehicles/loads. 'Oversize Load' signs required on loads over 10' wide, 14'6\" high and/or 75' long."
+        ]
+    },
+    "IN": {
+        name: "Indiana",
+        phone: "317-615-7200",
+        permits: "Indiana oversize permits are valid for fifteen days.",
+        operatingTime: "Permitted vehicles up to 110' length, 10' wide, 13'6\" high and less than 200,000 lbs allowed continuous travel 24/7. Over 110' long, 10' to 14'4\" wide and up to 15' high may travel seven days a week from one-half hour before sunrise to sunset. Between 14'4\" and 16' wide, Monday-Friday. Over 16' wide, over 15' high, or over 200,000 lbs usually 8:30 am - 3:30 pm Monday-Friday. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer and load (including overhang), kingpin to rear axle not to exceed 43'.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 51,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "16'",
+            height: "15'",
+            weight: "5 Axles: 108,000 | 6 Axles: 120,000. Single: 28,000 | Tandem: 48,000 | Tridem: 60,000. Loads exceeding these are superloads."
+        },
+        escorts: [
+            "Length: Over 110': 1 escort | Over 130': front and rear Police escorts required",
+            "Width: On all highways over 12'4\": 1 escort | Over 14'4\" to 17' on divided: 1 escort, 2 on other roads | Over 17': Police escorts required",
+            "Height: Over 14'6\": 1 escort with high pole | Over 15' also requires utility bucket truck except on Interstate",
+            "Weight: Over 200,000 lbs GVW: 2 escorts",
+            "Miscellaneous: Blades, buckets, etc. must be hauled separately.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted vehicles/loads. Flags (18\" square) required on oversize movements. Vehicles must travel with low-beam headlights on for all oversize loads."
+        ]
+    },
+    "IA": {
+        name: "Iowa",
+        phone: "515-237-3264",
+        permits: "Iowa oversize permits are valid for five days. Must obtain permit before entering state.",
+        operatingTime: "Permitted vehicles up to 100' length, 11' width, 14'6\" height may have continuous travel 24/7 with safety lighting. Larger loads may travel one-half hour before sunrise to sunset, including Saturdays and Sundays. Des Moines I-235 travel prohibited 7:00 am - 9:00 am and 4:00 pm - 6:00 pm Monday-Friday.",
+        legalDimensions: {
+            length: "53' semi-trailer and load.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "18'",
+            height: "18'",
+            weight: "Single: 20,000 | Tandem: 46,000 | Tridem: 60,000 | Quad: 80,000. Loads exceeding these are superloads."
+        },
+        escorts: [
+            "Length: Over 85': 1 escort or amber revolving light | Over 120': 1 escort",
+            "Overhang: Front over 25' or rear over 10': 1 escort or amber light on rear",
+            "Height: Over 14'6\": 1 escort with high pole",
+            "Width: On 4-lane - 14'6\" to 16'6\": 1 rear escort or two amber lights | Over 16'6\": 1 escort. On 2-lane - When width exceeds one-half roadway up to 14'6\": 1 front escort | Over 14'6\": 1 escort",
+            "Miscellaneous: Blades, buckets, counterweights do not have to be removed when load is just overdimension. If overweight, they must be hauled separately.",
+            "Signs, Flags & Lights: 'Oversize Load' signs and flags required when vehicle and load exceeds 75' in length, 8'6\" width, and/or 14'4\" in height."
+        ]
+    },
+    "KS": {
+        name: "Kansas",
+        phone: "785-368-6501",
+        permits: "Kansas oversize permits are valid for seven days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, seven days a week and holidays. No restrictions for overweight only. Kansas Turnpike: Width up to 12'6\" allowed 24/7 without escort. Over 12'6\" to 14' wide can travel daytime without escort. Maximum 16' wide, 125' long, 14' high without special approval.",
+        legalDimensions: {
+            length: "59'6\" trailer, 85' overall for tractor-trailer combination.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross on Interstate; 85,500 on other roads. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "126'",
+            width: "16'6\"",
+            height: "18' (Over 17' high requires notification of utilities)",
+            weight: "Single: 22,000 | Tandem: 45,000 | Tridem: 60,000 | Quad: 65,000. Loads exceeding these or over 150,000 lbs GVW is Super Load."
+        },
+        escorts: [
+            "Width: Over 16'6\" or large structures on 4-lane: 2 escorts | Over 14' on highways less than 4 lanes: 2 escorts. Rear escort may be eliminated if warning light attached.",
+            "Height: Over 18': 1 escort with height pole",
+            "Exemptions: Poles, beams, steel pipes and construction steel loads may be up to 85' long overall without permit if trailer does not exceed 59'6\" (daylight travel only).",
+            "Signs, Flags & Lights: 'Oversize Load' signs required for all loads moving under permit. Red flags must be attached to widest part and rear of overlength loads."
+        ]
+    },
+    "KY": {
+        name: "Kentucky",
+        phone: "502-564-1257",
+        permits: "Kentucky oversize permits are valid for ten calendar days. Must have permit prior to entering state.",
+        operatingTime: "Kentucky allows continuous running 24/7 including Saturday and Sunday, except for superloads. No permitted loads in Boone, Kenton, Campbell Counties (Cincinnati area), Jefferson County (Louisville), Fayette County (Lexington) from 7:00 am - 9:00 am or 4:00 pm - 6:00 pm.",
+        legalDimensions: {
+            length: "53' trailer or load on Interstate and designated highways, 65' truck and trailer other highways. Overhang: 5' rear overhang on 48' trailer.",
+            width: "8'6\" Interstate and designated roads, 8' on non-designated",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 48,000"
+        },
+        routineLimits: {
+            length: "110' on 4-lane, 75' on 2-lane",
+            width: "16'",
+            height: "15'6\" (Loads over 15'6\" high not permitted to travel through Kentucky.)",
+            weight: "5 axles: 96,000 | 6 axles: 120,000 | 7 axles: 134,000-140,000. Single: 24,000 | Tandem: 45,000-48,000 | Tridem: 60,000 | Quad: 80,000."
+        },
+        escorts: [
+            "On 4+ lane divided highways - Length: Over 120': 3 escorts | Overhang: Over 10': 1 escort | Width: Over 12': 1 escort | Over 14': may require 2 | Over 16': 3 escorts | Height: Over 14'11\": 1 front escort with height pole",
+            "On 2-lane highways - Length: Over 75' to 85': 1 escort | Over 85': 1 front and 2 rear escorts | Width: Over 10'6\" to 12': 1 escort | Over 12' to 14': 2 escorts | Height: Over 14'11\": 1 front escort with height pole",
+            "Miscellaneous: Blades, buckets over 14' wide must be removed but can be hauled with load.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required for all loads exceeding 10'6\" wide. Flags required on all four corners of any wide load. Overlength must be flagged."
+        ]
+    },
+    "LA": {
+        name: "Louisiana",
+        phone: "800-654-1433",
+        permits: "Louisiana oversize permits can be ordered for the number of days needed (usually one to three days). Must have permit prior to entering the state. Overweight permits are valid for 4 days.",
+        operatingTime: "Sunrise to sunset seven days a week. Overweight only and not over 65' overall length may have continuous travel. Loads over 12' wide may not travel on Interstate system through Shreveport, Monroe, Lake Charles, Baton Rouge, and New Orleans from 7:00 am - 9:00 am and 3:30 pm - 5:00 pm Monday-Friday. No travel on major holidays and Mardi Gras.",
+        legalDimensions: {
+            length: "59'6\" trailer or load on Interstate and designated highways, 65' truck and trailer on other highways. Overhang: 4' front, 8' rear.",
+            width: "8'6\" Interstate and designated roads, 8' on non-designated",
+            height: "13'6\" on non-designated roads, 14' on designated highways",
+            weight: "80,000 Gross. Interstate: Single: 20,000 | Tandem: 34,000 | Tridem: 42,000. Non-Interstate: Single: 20,000 | Tandem: 37,000 | Tridem: 45,000"
+        },
+        routineLimits: {
+            length: "125'",
+            width: "18'",
+            height: "16'6\"",
+            weight: "5 axles: 108,000 | 6 axles: 120,000 | 7 axles: 132,000 | 8 axles: 152,000. Loads exceeding these or over 232,000 lbs are Super Loads."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 125': State Police Escort",
+            "Width: Over 12': 1 escort | Over 16': State Police Escort on 2-lane or multi-lane highways",
+            "Height: Over 18': 1 escort with height pole. City of New Orleans (non-Interstate): Police Escort needed if Width over 12' | Height over 13.5' | Length over 90'",
+            "Miscellaneous: When hauling an overweight dozer, the blade or side boom may be removed and hauled on the same vehicle.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required for all loads exceeding 10' wide, over 75' long or exceeding legal overhang. Flags required on all overwidth loads at all four corners. NO sign or flag requirements for height only."
+        ]
+    },
+    "ME": {
+        name: "Maine",
+        phone: "207-624-9000 ext 52134",
+        permits: "Maine oversize permits are valid for seven days. Must have permit prior to entering the state.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, seven days a week except no travel on weekends July and August. No travel 7:00 am - 9:00 am and 4:00 pm - 6:00 pm in Lewiston and Augusta. No travel on major holidays. Maine Turnpike: max 13'6\" high, 14'6\" wide. Daylight Monday-Friday until noon. No Turnpike travel Friday afternoons, Saturday or Sunday.",
+        legalDimensions: {
+            length: "53' semi-trailer and 74' overall length on Interstate and designated highways; 48' trailer and 69' overall on other highways.",
+            width: "8'6\"",
+            height: "13'6\" (Load may exceed by 6\" if not reducible and not on Turnpike.)",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "125'",
+            width: "16'",
+            height: "16'",
+            weight: "Single: 20,000 | Tandem: 52,000 | Tridem: 75,000 | Quad: 100,000. Loads exceeding these are treated as superloads."
+        },
+        escorts: [
+            "Length: At 80' or over: 1 escort | Over 125': police escort",
+            "Width: Over 12' (or over 11'11\" on two-lane): 1 escort | Over 16': police escort may be required",
+            "Height: Pilot car or police escort may be required for extreme heights",
+            "Miscellaneous: Construction equipment can have blade or bucket attached. If removed, it must be on a separate trailer.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required. Flags required on all extremities."
+        ]
+    },
+    "MD": {
+        name: "Maryland",
+        phone: "410-545-0300",
+        permits: "Maryland oversize permits are valid for five travel days. Must have permit prior to entering the state.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, seven days a week. No movement through Tunnel/Bridge for loads over 12' wide or 13'6\" high. Vehicles over 96\" wide prohibited on weekends from Washington Memorial to Chesapeake Bay east except Sunday 6:00 pm to Monday 9:00 am. No holiday travel for loads over 10' wide.",
+        legalDimensions: {
+            length: "55' trailers and 80' overall maximum on designated highways. 48' trailers allowed on non-designated.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "14'",
+            height: "14'6\" (Route survey required for height over 14'6\")",
+            weight: "Single: 20,000 | Tandem: 40,000 | Tridem: 65,000. Over 14' wide, 14'6\" high, 120' long, or 200,000 lbs GVW are super loads."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 125': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole | Over 15': 2 escorts | Over 15'4\": Police escort",
+            "Miscellaneous: Blades, buckets, etc. can be hauled on same trailer if dimensions allow.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all four corners and extremities."
+        ]
+    },
+    "MA": {
+        name: "Massachusetts",
+        phone: "617-973-7575",
+        permits: "Massachusetts oversize permits are valid for three consecutive days.",
+        operatingTime: "One-half hour after sunrise to one-half hour before sunset. No travel on Saturday, Sunday or legal holiday. Travel until noon on Saturday may be authorized for loads not exceeding 12' wide or 14'6\" high. No travel from noon before a holiday to midnight day of holiday.",
+        legalDimensions: {
+            length: "60' trailer, 75' overall. (53' semi-trailer with not over 44' kingpin to center of rear axle.) Overhang: 4' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000 | Tridem: 50,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "14' (16' max in Massachusetts)",
+            height: "14' (Route survey required over 14')",
+            weight: "Single: 22,400 | Tandem: 50,000 | Tridem: 75,000. Over 14' wide, 14' high or 100' long is Super Load. Max width in MA is 16'."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 100': 2 escorts | Over 120': State Police required",
+            "Width: Over 12': 1 escort | Over 13': 2 escorts | Over 14': State Police required | Over 14' also requires utility bucket truck",
+            "Height: Over 14': 1 escort with height pole and utility bucket truck | Over 14'6\": State Police required",
+            "Miscellaneous: Reducible loads must be reduced. Blades, buckets must be removed if possible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities and corners."
+        ]
+    },
+    "MI": {
+        name: "Michigan",
+        phone: "517-335-1186",
+        permits: "Michigan oversize permits are valid for five days.",
+        operatingTime: "Daylight hours one-half hour before sunrise to one-half hour after sunset, including Saturday and Sunday. Up to 12'6\" wide, 13'6\" high and 85' long may run 24/7 with proper lighting. Night movement over 12' wide allowed with State Police approval. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer on Interstate. 59'6\" trailer. Overhang: 3' front, 10' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "Varies by route. Regular Single: 18,000-20,000 | Tandem: 34,000-36,000 | Michigan allows up to 164,000 lbs with proper axle configuration."
+        },
+        routineLimits: {
+            length: "95' (Longer loads require more information)",
+            width: "16' (wider requires more information)",
+            height: "14'6\" on Interstate, 15'6\" on state highways (Higher requires route survey)",
+            weight: "Varies by route. Michigan allows up to 164,000 lbs with proper axle configuration on designated routes."
+        },
+        escorts: [
+            "Length: Over 85': 1 escort | Over 100': 2 escorts",
+            "Width: Over 14': 1 escort | Over 15': 2 escorts | Over 16': Police escorts may be required",
+            "Height: Over 15'6\": 1 escort with height pole",
+            "Miscellaneous: Blades can remain attached if within dimension limits. Buckets and counterweights should be removed if possible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required on power unit for loads over 12'6\" wide."
+        ]
+    },
+    "MN": {
+        name: "Minnesota",
+        phone: "651-296-6000",
+        permits: "Minnesota oversize permits are valid for five consecutive days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14'6\" high, 110' long. No daytime movement in Twin Cities metro area between 6:00 am - 9:00 am or 3:30 pm - 6:30 pm on week days if load exceeds 14'6\" wide. No travel on major holidays.",
+        legalDimensions: {
+            length: "75' overall, 53' trailer. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 48,000"
+        },
+        routineLimits: {
+            length: "No routine maximum",
+            width: "16' (wider may be allowed on case-by-case basis)",
+            height: "16' (Higher may be allowed on case-by-case basis)",
+            weight: "Single: 25,000 | Tandem: 46,000 | Tridem: 60,000 | Quad: 80,000. Over 175,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 110': 1 escort. Additional escorts may be required for longer loads.",
+            "Width: Over 14'6\": 1 escort | Over 16': 2 escorts",
+            "Height: Over 16': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets can remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required. Red or orange flags 18\" square required on extremities. Rotating amber beacon required."
+        ]
+    },
+    "MS": {
+        name: "Mississippi",
+        phone: "601-359-7652",
+        permits: "Mississippi oversize permits are valid for ten days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, seven days a week. Over 12' wide restricted to daylight travel Monday through Saturday. No travel on major holidays and holiday weekends. Natchez Trace Parkway limited to 8'6\" wide, 14'6\" high, 55' trailer and 80,000 lbs. No permits issued for travel on Natchez Trace Parkway.",
+        legalDimensions: {
+            length: "53' trailer, 65' overall. 60' poles, structural steel legal. Overhang: 4' front, 10' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 48,000"
+        },
+        routineLimits: {
+            length: "150'",
+            width: "18'",
+            height: "16' (Over 16' requires special route survey)",
+            weight: "Single: 22,000 | Tandem: 44,000 | Tridem: 60,000 | Quad: 68,000. Loads exceeding these dimensions or over 160,000 lbs GVW are Super Loads."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 130': 2 escorts",
+            "Width: On Interstate - Over 14': 1 escort | Over 16': 2 escorts. On 2-lane - Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 15': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions. If overweight, they should be removed.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. 'Wide Load' signs may also be required."
+        ]
+    },
+    "MO": {
+        name: "Missouri",
+        phone: "573-751-2986",
+        permits: "Missouri oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, seven days a week. Loads up to 12' wide, 85' long, 15' high may travel 24/7 with proper lighting. Loads over 13' wide but not over 16' wide restricted to 8:00 am - 6:00 pm daily. St. Louis area: I-270, I-44 and I-70 movement prohibited from 7:00 am - 9:00 am and from 3:00 pm - 6:00 pm weekdays.",
+        legalDimensions: {
+            length: "60' trailer (53' semi-trailer with kingpin to center of rear axle not over 42'6\"), 65' overall. Overhang: 4' front, 4' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "150'",
+            width: "16'",
+            height: "15' (Height over 15' requires route survey)",
+            weight: "Single: 20,000 | Tandem: 50,000 | Tridem: 60,000 | Quad: 70,000. Loads exceeding these are Super Loads."
+        },
+        escorts: [
+            "Length: Over 110': 1 escort | Over 150': 2 escorts",
+            "Width: Over 14': 1 escort | Over 16': 2 escorts",
+            "Height: Over 15': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads over 10' wide. Flags required on all extremities."
+        ]
+    },
+    "MT": {
+        name: "Montana",
+        phone: "406-444-6130",
+        permits: "Montana oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset. Overweight only or loads up to 10' wide, 14' high, 110' long may travel 24/7 with proper lighting. Loads over 13'6\" wide restricted to 8:00 am - 5:00 pm in urban areas. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 61' trailer, 75' overall. Overhang: 4' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 50,000"
+        },
+        routineLimits: {
+            length: "115' (Limited to 105' on some routes)",
+            width: "16' (wider requires special approval)",
+            height: "17' (Higher requires route survey)",
+            weight: "Single: 22,000 | Tandem: 46,000 | Tridem: 60,000. Over 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 95': 1 escort | Over 115': 2 escorts",
+            "Width: Over 14': 1 escort | Over 16': 2 escorts",
+            "Height: Over 17': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all four corners and extremities. Amber rotating beacon required."
+        ]
+    },
+    "NE": {
+        name: "Nebraska",
+        phone: "402-471-0034",
+        permits: "Nebraska oversize permits are valid for five days. Must have permit prior to entering state.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14'6\" high, 75' long. Loads over 14' wide only on two-lane highways. Loads over 16' wide restricted to 9:00 am - 3:00 pm. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 65' overall. 65' poles, pipes, lumber or structural steel are legal. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "14'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "15' (16' with special approval)",
+            height: "16' (Over 16' requires route survey)",
+            weight: "Single: 25,000 | Tandem: 46,000 | Tridem: 60,000. Over 16' wide, 16' high or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 120': 2 escorts",
+            "Width: Over 12'6\": 1 escort | Over 14': 2 escorts",
+            "Height: Over 16': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Red or orange flags required on all extremities."
+        ]
+    },
+    "NV": {
+        name: "Nevada",
+        phone: "775-888-7410",
+        permits: "Nevada oversize permits are valid for seven days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 95' long with proper lighting. Las Vegas area: No permitted loads on US 93/95, 95, 93, I-15, I-515 from 6:00 am - 8:00 am or 3:00 pm - 6:00 pm weekdays. Reno area similar restrictions apply. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' trailer, 70' overall. Overhang: 4' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "16'",
+            height: "15'6\" (Over 15'6\" requires route survey)",
+            weight: "Single: 24,000 | Tandem: 46,000 | Tridem: 60,000 | Quad: 80,000. Over 16' wide, 16' high or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 95': 1 escort | Over 130': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 16': 3 escorts",
+            "Height: Over 15'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads exceeding 10' wide. Flags required on all extremities."
+        ]
+    },
+    "NH": {
+        name: "New Hampshire",
+        phone: "603-271-2691",
+        permits: "New Hampshire oversize permits are valid for two days.",
+        operatingTime: "Daylight hours (one-half hour after sunrise to one-half hour before sunset), no Sundays or legal holidays. Travel until noon on Saturday may be authorized for loads not exceeding 12' wide. No travel from noon before a holiday.",
+        legalDimensions: {
+            length: "53' semi-trailer on designated highways, 68' overall. Overhang: 4' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000"
+        },
+        routineLimits: {
+            length: "85'",
+            width: "14'",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 72,000. Over 14' wide, 14'6\" high or 120,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 70': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 13': 2 escorts | Over 14': State Police escort",
+            "Height: Over 14'6\": 1 escort with height pole | Over 15': State Police escort",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "NJ": {
+        name: "New Jersey",
+        phone: "609-530-2875",
+        permits: "New Jersey oversize permits are valid for five consecutive days.",
+        operatingTime: "One-half hour after sunrise to one-half hour before sunset, no Sundays or legal holidays except for OW only or up to 10' wide. Travel until 12:00 noon Saturday for loads up to 11' wide. No movement through NJ Turnpike, Garden State Parkway, or Atlantic City Expressway for overheight. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 65' overall. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "14'6\" (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 22,400 | Tandem: 46,000 | Tridem: 69,000. Over 14'6\" wide, 14'6\" high or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 110': 2 escorts",
+            "Width: Over 11': 1 escort | Over 13': 2 escorts | Over 14'6\": State Police escort",
+            "Height: Over 14'6\": 1 escort with height pole | Over 15': State Police escort",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "NM": {
+        name: "New Mexico",
+        phone: "505-827-4243",
+        permits: "New Mexico oversize permits are valid for seven days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 85' long. No travel on major holidays.",
+        legalDimensions: {
+            length: "57'6\" trailer, 75' overall. Overhang: 4' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "86,400 Gross (on non-Interstate). Single: 20,000 | Tandem: 34,000 | Tridem: 52,000"
+        },
+        routineLimits: {
+            length: "110' (130' with special approval)",
+            width: "16'",
+            height: "15'6\" (Route survey required over 15'6\")",
+            weight: "Single: 24,000 | Tandem: 46,000 | Tridem: 60,000. Over 16' wide, 16' high or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 125': 2 escorts",
+            "Width: Over 14': 1 escort | Over 16': 2 escorts",
+            "Height: Over 15'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "NY": {
+        name: "New York",
+        phone: "518-457-5519",
+        permits: "New York oversize permits are valid for twenty consecutive days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, including Saturday and Sunday. Over 14' wide or 14' high restricted to 9:00 am - 3:00 pm. New York City: No permits issued through NYC proper. No travel on major holidays. Thruway: Width up to 14'6\" allowed with permit. Height limited to 13'6\". Over 13'6\" must use other routes.",
+        legalDimensions: {
+            length: "53' semi-trailer on designated highways. Overall 75' legal. Overhang: 4' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000"
+        },
+        routineLimits: {
+            length: "100' (120' with special approval)",
+            width: "14'6\" (16' max with special approval)",
+            height: "14' (Route survey required over 14')",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 66,000. Over 14'6\" wide, 14' high, 100' long or 170,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 85': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 14'6\": Police escort required",
+            "Height: Over 14': 1 escort with height pole | Over 14'6\": Police escort required",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Rotating amber beacon required."
+        ]
+    },
+    "NC": {
+        name: "North Carolina",
+        phone: "919-840-5800",
+        permits: "North Carolina oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Loads up to 10' wide and legal length may travel 24/7 with proper lighting. No travel 4:00 pm Friday to 7:00 am Saturday in summer months for loads exceeding 12' wide. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 75' overall. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 38,000 | Tridem: 57,000"
+        },
+        routineLimits: {
+            length: "125'",
+            width: "14' (wider with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 22,500 | Tandem: 46,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 125' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 125': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required on towing unit."
+        ]
+    },
+    "ND": {
+        name: "North Dakota",
+        phone: "701-328-2621",
+        permits: "North Dakota oversize permits are valid for seven days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 100' long. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 75' overall. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "105,500 Gross on non-Interstate. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "16' (wider with special approval)",
+            height: "16' (Route survey required over 16')",
+            weight: "Single: 22,000 | Tandem: 46,000 | Tridem: 60,000. Over 16' wide, 16' high or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 130': 2 escorts",
+            "Width: On 2-lane highways - Over 14'6\" up to 16': 1 escort (or may use lighted rotating/flashing amber lights visible 500' front and rear in lieu of escort) | Over 16': 2 escorts. On 4-lane highways - Over 16': 1 escort. All highways - Over 18': Official escort (unless exempted by Highway Patrol). Note: For width over 14'6\" but not over 16', may use lighted rotating/flashing amber lights visible 500' front and rear instead of pilot car.",
+            "Height: Over 16': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "OH": {
+        name: "Ohio",
+        phone: "614-351-2300",
+        permits: "Ohio oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high and overweight only. Loads over 12' wide restricted to 9:00 am - 3:00 pm in major metro areas. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer on Interstate, 65' overall on non-designated. Overhang: 4' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "130'",
+            width: "14'6\" (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 23,000 | Tandem: 46,000 | Tridem: 69,000. Over 14'6\" wide, 14'6\" high, 130' long or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 130': 2 escorts | Over 150': Police escort",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 16': Police escort",
+            "Height: Over 14'6\": 1 escort with height pole | Over 16': Police escort",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "OK": {
+        name: "Oklahoma",
+        phone: "405-521-3036",
+        permits: "Oklahoma oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide and overweight only. No travel on major holidays.",
+        legalDimensions: {
+            length: "59'6\" trailer on designated highways, 65' overall. Overhang: 5' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "90,000 Gross on non-Interstate. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "16'",
+            height: "15'6\" (Route survey required over 15'6\")",
+            weight: "Single: 25,000 | Tandem: 50,000 | Tridem: 60,000. Over 16' wide, 15'6\" high, 110' long or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 95': 1 escort | Over 125': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 16': 3 escorts",
+            "Height: Over 15'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads exceeding 10' wide. Flags required on all extremities."
+        ]
+    },
+    "OR": {
+        name: "Oregon",
+        phone: "503-373-0000",
+        permits: "Oregon oversize permits are valid for ten days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 105' long. Portland metro area: No oversize loads 6:00 am - 9:00 am and 3:00 pm - 6:00 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 60' overall on non-designated. Overhang: 4' front, 5' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "105'",
+            width: "14' (16' max with special approval)",
+            height: "16' (Route survey required over 16')",
+            weight: "Single: 21,500 | Tandem: 43,000 | Tridem: 64,500. Over 14' wide, 16' high or 175,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 105': 1 escort | Over 130': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 16': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "PA": {
+        name: "Pennsylvania",
+        phone: "717-787-4680",
+        permits: "Pennsylvania oversize permits are valid for ten consecutive days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, including Saturday and Sunday. Loads over 14' wide must travel 9:00 am - 3:00 pm. Pennsylvania Turnpike: Over 13' wide or over 13'6\" high prohibited. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 60' overall on non-designated. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "120'",
+            width: "14' (16' max with special approval)",
+            height: "15' (Route survey required over 15')",
+            weight: "Single: 22,400 | Tandem: 44,800 | Tridem: 67,200. Over 14' wide, 15' high, 120' long or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 120': 2 escorts",
+            "Width: Over 13': 1 escort | Over 14': 2 escorts | Over 16': Police escort",
+            "Height: Over 15': 1 escort with height pole | Over 15'6\": Police escort",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "RI": {
+        name: "Rhode Island",
+        phone: "401-462-4368",
+        permits: "Rhode Island oversize permits are valid for three days.",
+        operatingTime: "One-half hour after sunrise to one-half hour before sunset, no Sundays or legal holidays. Travel until noon on Saturday may be authorized. No travel from noon before a holiday.",
+        legalDimensions: {
+            length: "53' semi-trailer on designated highways. 65' overall. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000"
+        },
+        routineLimits: {
+            length: "90'",
+            width: "13' (14' max with special approval)",
+            height: "14' (Route survey required over 14')",
+            weight: "Single: 22,400 | Tandem: 44,800 | Tridem: 60,000. Over 13' wide, 14' high, 90' long or 130,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 70': 1 escort | Over 90': 2 escorts",
+            "Width: Over 11': 1 escort | Over 13': 2 escorts | Over 14': Police escort",
+            "Height: Over 14': 1 escort with height pole | Over 15': Police escort",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "SC": {
+        name: "South Carolina",
+        phone: "803-737-6675",
+        permits: "South Carolina oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Loads up to 10' wide may travel 24/7 with proper lighting. No travel 12:00 noon Friday through 12:00 midnight Sunday between Memorial Day and Labor Day for loads over 12' wide. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 60' overall. Overhang: 5' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 36,000 | Tridem: 48,000"
+        },
+        routineLimits: {
+            length: "130'",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 130' long or 175,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 100': 1 escort | Over 130': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "SD": {
+        name: "South Dakota",
+        phone: "605-773-3422",
+        permits: "South Dakota oversize permits are valid for seven days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14'6\" high, 90' long. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 80' overall. Overhang: 3' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "16' (wider with special approval)",
+            height: "17' (Route survey required over 17')",
+            weight: "Single: 22,000 | Tandem: 46,000 | Tridem: 60,000. Over 16' wide, 17' high or 175,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 90': 1 escort | Over 120': 2 escorts",
+            "Width: Over 14'6\": 1 escort | Over 16': 2 escorts",
+            "Height: Over 17': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "TN": {
+        name: "Tennessee",
+        phone: "615-741-3821",
+        permits: "Tennessee oversize permits are valid for six days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide and overweight only. Nashville, Chattanooga, Knoxville, Memphis areas: No oversize loads 6:00 am - 9:00 am and 3:00 pm - 6:00 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 75' overall. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "85' (110' on Interstate)",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 21,500 | Tandem: 43,000 | Tridem: 64,500. Over 14' wide, 14'6\" high, 110' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 85': 1 escort | Over 110': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "TX": {
+        name: "Texas",
+        phone: "800-299-1700",
+        permits: "Texas oversize permits are valid for one trip or may be annual.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 12' wide, 14' high, 110' long. Dallas/Fort Worth, Houston, San Antonio, Austin, El Paso areas: Restrictions vary by load dimensions. No travel on major holidays.",
+        legalDimensions: {
+            length: "59' trailer, 65' overall. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "125'",
+            width: "16' (18' max with special approval)",
+            height: "17' (Route survey required over 17')",
+            weight: "Single: 25,000 | Tandem: 46,000 | Tridem: 60,000 | Quad: 70,000. Over 16' wide, 17' high, 125' long or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 110': 1 escort | Over 125': 2 escorts",
+            "Width: Over 14': 1 escort | Over 16': 2 escorts | Over 18': Police escort",
+            "Height: Over 17': 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "UT": {
+        name: "Utah",
+        phone: "801-965-4128",
+        permits: "Utah oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 95' long. Salt Lake City area: No oversize loads 6:30 am - 9:00 am and 3:00 pm - 6:00 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 65' overall. Overhang: 3' front, 10' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "105'",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 105' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 95': 1 escort | Over 115': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "VT": {
+        name: "Vermont",
+        phone: "802-828-2067",
+        permits: "Vermont oversize permits are valid for three consecutive days.",
+        operatingTime: "One-half hour after sunrise to one-half hour before sunset, no Sundays or legal holidays. Travel until noon on Saturday may be authorized for loads up to 12' wide. No travel from noon before a holiday.",
+        legalDimensions: {
+            length: "53' semi-trailer on designated highways. 68' overall. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 22,400 | Tandem: 36,000"
+        },
+        routineLimits: {
+            length: "85'",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 24,000 | Tandem: 46,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 85' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 75': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts | Over 16': Police escort",
+            "Height: Over 14'6\": 1 escort with height pole | Over 15': Police escort",
+            "Miscellaneous: Blades, buckets must be removed if reducible.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "VA": {
+        name: "Virginia",
+        phone: "804-674-2752",
+        permits: "Virginia oversize permits are valid for ten days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Loads up to 10' wide may travel 24/7 with proper lighting. Northern Virginia (I-66, I-95, I-495): No oversize loads 6:00 am - 9:30 am and 3:30 pm - 6:30 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 65' overall. Overhang: 3' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "100' (115' max with special approval)",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 24,000 | Tandem: 48,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 100' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "WA": {
+        name: "Washington",
+        phone: "360-704-6340",
+        permits: "Washington oversize permits are valid for ten days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 14' high, 95' long. Seattle/Tacoma area: No oversize loads 6:00 am - 9:00 am and 3:00 pm - 6:00 pm weekdays on I-5, I-90, I-405. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 75' overall. Overhang: 4' front, 15' rear.",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000 | Tridem: 42,000"
+        },
+        routineLimits: {
+            length: "125'",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 22,000 | Tandem: 43,000 | Tridem: 56,000. Over 14' wide, 14'6\" high, 125' long or 200,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 105': 1 escort | Over 125': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities. Amber rotating beacon required."
+        ]
+    },
+    "WV": {
+        name: "West Virginia",
+        phone: "304-558-3761",
+        permits: "West Virginia oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Loads up to 10' wide may travel 24/7 with proper lighting. Charleston area: No oversize loads 7:00 am - 9:00 am and 4:00 pm - 6:00 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 70' overall. Overhang: 4' front, 6' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "100'",
+            width: "14' (16' max with special approval)",
+            height: "14'6\" (Route survey required over 14'6\")",
+            weight: "Single: 22,000 | Tandem: 44,000 | Tridem: 60,000. Over 14' wide, 14'6\" high, 100' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 80': 1 escort | Over 100': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14': 2 escorts",
+            "Height: Over 14'6\": 1 escort with height pole",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "WI": {
+        name: "Wisconsin",
+        phone: "608-266-7320",
+        permits: "Wisconsin oversize permits are valid for five days.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, 7 days a week. Continuous travel allowed if not over 10' wide, 13'6\" high, 80' long. Milwaukee area: No oversize loads 6:30 am - 9:00 am and 3:30 pm - 6:00 pm weekdays. No travel on major holidays.",
+        legalDimensions: {
+            length: "53' semi-trailer, 75' overall. Overhang: 3' front, 4' rear.",
+            width: "8'6\"",
+            height: "13'6\"",
+            weight: "80,000 Gross. Single: 20,000 | Tandem: 34,000"
+        },
+        routineLimits: {
+            length: "100' (120' max with special approval)",
+            width: "14'6\" (16' max with special approval)",
+            height: "15' (Route survey required over 15')",
+            weight: "Single: 23,000 | Tandem: 46,000 | Tridem: 60,000. Over 14'6\" wide, 15' high, 100' long or 150,000 lbs is Super Load."
+        },
+        escorts: [
+            "Length: Over 85': 1 escort | Over 110': 2 escorts",
+            "Width: Over 12': 1 escort | Over 14'6\": 2 escorts",
+            "Height: Over 15': 1 escort with height pole",
+            "Miscellaneous: Farm equipment delivered to a Wisconsin destination and not using any Interstate routes, does not need a permit, but can only run on Monday through Thursday and up to 2:00PM on Friday.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    },
+    "WY": {
+        name: "Wyoming",
+        phone: "307-777-4376",
+        permits: "Wyoming oversize permits are obtained from Ports of Entry by the driver. Driver must call ahead to the Port/Scale at least one hour prior to arrival and obtain a clearance number. Permit usually valid for one day or one trip.",
+        operatingTime: "One-half hour before sunrise to one-half hour after sunset, including weekends. Loads not exceeding 10' wide and all other dimensions legal may travel at night on Interstate highways only with proper lighting. Holiday travel usually allowed for loads not requiring escorts.",
+        legalDimensions: {
+            length: "60' semi-trailer and load (including any overhang).",
+            width: "8'6\"",
+            height: "14'",
+            weight: "80,000 - 117,000 Gross (Federal Bridge Formula applies). Single: 20,000 | Tandem: 36,000 | Tridem: 42,000-43,500"
+        },
+        routineLimits: {
+            length: "110'",
+            width: "18'",
+            height: "17'",
+            weight: "Single: 25,000 | Tandem: 55,000 | Tridem: 65,000. Register for up to 117,000 pounds to permit for that much or more. Loads in excess of these dimensions are considered as superloads."
+        },
+        escorts: [
+            "On Interstate Highways - Length: At discretion of WY Highway Patrol | Overhang: Over 25' rear: 1 escort | Width: Over 14': 1 escort (Additional escorts may be required by Highway Patrol for extreme widths) | Height: As determined by WY Highway Patrol",
+            "On 2-Lane Highways - Length: Over 109': 2 escorts | Width: Over 13'11\" or if load extends past center lane: 2 escorts | Height: As determined by WY Highway Patrol",
+            "Miscellaneous: Blades, buckets may remain attached if within permitted dimensions.",
+            "Signs, Flags & Lights: 'Oversize Load' signs required on all permitted loads. Flags required on all extremities."
+        ]
+    }
+};
+
+const stateMapping = {
+    "ALABAMA": "AL", "ALASKA": "AK", "ARIZONA": "AZ", "ARKANSAS": "AR", "CALIFORNIA": "CA",
+    "COLORADO": "CO", "CONNECTICUT": "CT", "DELAWARE": "DE", "FLORIDA": "FL", "GEORGIA": "GA",
+    "HAWAII": "HI", "IDAHO": "ID", "ILLINOIS": "IL", "INDIANA": "IN", "IOWA": "IA",
+    "KANSAS": "KS", "KENTUCKY": "KY", "LOUISIANA": "LA", "MAINE": "ME", "MARYLAND": "MD",
+    "MASSACHUSETTS": "MA", "MICHIGAN": "MI", "MINNESOTA": "MN", "MISSISSIPPI": "MS", "MISSOURI": "MO",
+    "MONTANA": "MT", "NEBRASKA": "NE", "NEVADA": "NV", "NEW HAMPSHIRE": "NH", "NEW JERSEY": "NJ",
+    "NEW MEXICO": "NM", "NEW YORK": "NY", "NORTH CAROLINA": "NC", "NORTH DAKOTA": "ND", "OHIO": "OH",
+    "OKLAHOMA": "OK", "OREGON": "OR", "PENNSYLVANIA": "PA", "RHODE ISLAND": "RI", "SOUTH CAROLINA": "SC",
+    "SOUTH DAKOTA": "SD", "TENNESSEE": "TN", "TEXAS": "TX", "UTAH": "UT", "VERMONT": "VT",
+    "VIRGINIA": "VA", "WASHINGTON": "WA", "WEST VIRGINIA": "WV", "WISCONSIN": "WI", "WYOMING": "WY"
+};
+const stateCodes = Object.values(stateMapping);
+const stateNames = {"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming"};
+
+let activeFilters = { permits: true, operating: true, legal: true, routine: true, escorts: true };
+let escortSubFilters = { length: true, width: true, height: true, overhang: true, weight: true, misc: true, signs: true, notes: true };
+
+document.addEventListener('DOMContentLoaded', function() {
+    generateStatesList();
+    initApp();
+});
+
+function generateStatesList() {
+    const list = document.getElementById('states-list');
+    list.innerHTML = Object.entries(stateNames).sort((a,b) => a[1].localeCompare(b[1]))
+        .map(([code, name]) => `<li data-state="${code}">${name}</li>`).join('');
+}
+
+function initApp() {
+    const wordStates = document.querySelectorAll(".list-of-states li");
+    const svgStates = document.querySelectorAll("#states > *");
+    let isMultiSelectActive = false;
+    
+    const btnToggleMulti = document.getElementById('btn-toggle-multi');
+    const btnClearMulti = document.getElementById('btn-clear-multi');
+    const btnProcessText = document.getElementById('btn-process-text');
+    const btnViewInfo = document.getElementById('btn-view-info');
+    const stateInputText = document.getElementById('state-input-text');
+    const listHeader = document.getElementById('btn-toggle-list');
+    const listContainer = document.getElementById('states-list-container');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalClose = document.getElementById('modal-close');
+    
+    function updateCounter() {
+        const count = document.querySelectorAll("#states > *.on").length;
+        document.getElementById('selected-counter').textContent = count + ' states selected';
+        btnViewInfo.disabled = count === 0;
+    }
+    
+    function forceClearSelection() {
+        wordStates.forEach(el => el.classList.remove("on"));
+        svgStates.forEach(el => el.classList.remove("on"));
+        updateCounter();
+    }
+    
+    function toggleState(code) {
+        const wordState = document.querySelector(`.list-of-states li[data-state='${code}']`);
+        const svgState = document.getElementById(code);
+        if (svgState && wordState) {
+            svgState.classList.toggle("on");
+            wordState.classList.toggle("on");
+            updateCounter();
+        }
+    }
+    
+    function addOn(code) {
+        const wordState = document.querySelector(`.list-of-states li[data-state='${code}']`);
+        const svgState = document.getElementById(code);
+        if (svgState) svgState.classList.add("on");
+        if (wordState) wordState.classList.add("on");
+    }
+    
+    function removeAllOn() {
+        if (!isMultiSelectActive) forceClearSelection();
+    }
+    
+    function processTextSelection() {
+        let rawText = stateInputText.value.toUpperCase();
+        let statesFound = new Set();
+        for (const [fullName, code] of Object.entries(stateMapping)) {
+            if (new RegExp(`\\b${fullName}\\b`, 'g').test(rawText)) statesFound.add(code);
+        }
+        (rawText.match(/\b[A-Z]{2}\b/g) || []).forEach(code => {
+            if (stateCodes.includes(code)) statesFound.add(code);
+        });
+        if (statesFound.size > 0) {
+            if (!isMultiSelectActive) {
+                isMultiSelectActive = true;
+                btnToggleMulti.classList.add('active');
+                btnToggleMulti.innerHTML = '<span class="material-symbols-rounded">check_box</span> Multi-Select Enabled';
+            }
+            statesFound.forEach(code => addOn(code));
+            updateCounter();
+        } else {
+            alert("No valid states found in text.");
+        }
+    }
+    
+    listHeader.addEventListener('click', () => {
+        listContainer.classList.toggle('collapsed');
+        document.getElementById('icon-toggle-list').textContent = listContainer.classList.contains('collapsed') ? 'expand_more' : 'expand_less';
+    });
+    
+    btnToggleMulti.addEventListener('click', () => {
+        isMultiSelectActive = !isMultiSelectActive;
+        if (isMultiSelectActive) {
+            btnToggleMulti.classList.add('active');
+            btnToggleMulti.innerHTML = '<span class="material-symbols-rounded">check_box</span> Multi-Select Enabled';
+        } else {
+            btnToggleMulti.classList.remove('active');
+            btnToggleMulti.innerHTML = '<span class="material-symbols-rounded">checklist</span> Enable Multi-Select';
+            forceClearSelection();
+        }
+    });
+    
+    btnClearMulti.addEventListener('click', () => { forceClearSelection(); stateInputText.value = ''; });
+    btnProcessText.addEventListener('click', processTextSelection);
+    
+    wordStates.forEach(el => {
+        const code = el.getAttribute("data-state");
+        el.addEventListener("mouseenter", () => { if (!isMultiSelectActive) addOn(code); });
+        el.addEventListener("mouseleave", () => { if (!isMultiSelectActive) removeAllOn(); });
+        el.addEventListener("click", () => { if (isMultiSelectActive) toggleState(code); });
+    });
+    
+    svgStates.forEach(el => {
+        const code = el.getAttribute("id");
+        el.addEventListener("mouseenter", () => { if (!isMultiSelectActive) addOn(code); });
+        el.addEventListener("mouseleave", () => { if (!isMultiSelectActive) removeAllOn(); });
+        el.addEventListener("click", () => { if (isMultiSelectActive) toggleState(code); });
+    });
+    
+    btnViewInfo.addEventListener('click', () => {
+        renderModal();
+        modalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+    
+    modalClose.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+    
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+    
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            activeFilters[filter] = !activeFilters[filter];
+            btn.classList.toggle('active');
+            
+            // Show/hide escort sub-filters
+            if (filter === 'escorts') {
+                const subFilters = document.getElementById('escort-sub-filters');
+                if (activeFilters.escorts) {
+                    subFilters.classList.remove('hidden');
+                } else {
+                    subFilters.classList.add('hidden');
+                }
+            }
+            
+            applyFilters();
+        });
+    });
+    
+    // Escort sub-filters
+    document.querySelectorAll('.sub-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.escortFilter;
+            escortSubFilters[filter] = !escortSubFilters[filter];
+            btn.classList.toggle('active');
+            applyFilters();
+        });
+    });
+}
+
+function getEscortClass(text) {
+    const t = text.toLowerCase();
+    // Prioritize specific matches
+    if (t.startsWith('length') || t.includes('length:')) return 'length-escort';
+    if (t.startsWith('width') || t.includes('width:') || t.includes('width on')) return 'width-escort';
+    if (t.startsWith('height') || t.includes('height:')) return 'height-escort';
+    if (t.startsWith('overhang') || t.includes('overhang:')) return 'overhang-escort';
+    if (t.startsWith('weight') || t.includes('weight:')) return 'weight-escort';
+    if (t.includes('sign') || t.includes('flag') || t.includes('light') || t.includes('beacon')) return 'signs-escort';
+    if (t.includes('miscellaneous') || t.includes('blade') || t.includes('bucket') || t.includes('dozer') || t.includes('seasonal') || t.includes('exemption')) return 'misc-escort';
+    if (t.startsWith('note') || t.includes('note:')) return 'notes-escort';
+    return '';
+}
+
+function renderModal() {
+    const selectedStates = Array.from(document.querySelectorAll("#states > *.on")).map(el => el.id);
+    const grid = document.getElementById('states-grid');
+    
+    // Reset compliance
+    document.getElementById('compliance-summary').style.display = 'none';
+    document.getElementById('input-length-ft').value = '';
+    document.getElementById('input-length-in').value = '';
+    document.getElementById('input-width-ft').value = '';
+    document.getElementById('input-width-in').value = '';
+    document.getElementById('input-height-ft').value = '';
+    document.getElementById('input-height-in').value = '';
+    document.getElementById('input-road-type').value = 'any';
+    
+    if (selectedStates.length === 0) {
+        grid.innerHTML = '<div style="text-align:center;padding:60px;color:#94a3b8;grid-column:1/-1;"><p>No states selected</p></div>';
+        return;
+    }
+    
+    grid.innerHTML = selectedStates.map(code => {
+        const data = statePermitsData[code];
+        if (!data) return '';
+        
+        return `
+        <div class="state-card" data-state-code="${code}">
+            <div class="state-card-header">
+                <h3>🚛 ${data.name}</h3>
+                <div class="badges-container">
+                    <div class="phone-badge"><span class="material-symbols-rounded" style="font-size:16px">phone</span> ${data.phone}</div>
+                </div>
+            </div>
+            <div class="state-card-body">
+                <div class="info-section" data-section="permits">
+                    <div class="info-section-title permits">📋 Permits</div>
+                    <div class="info-section-content">${data.permits}</div>
+                </div>
+                
+                <div class="info-section" data-section="operating">
+                    <div class="info-section-title operating">⏰ Operating Time</div>
+                    <div class="info-section-content">${data.operatingTime}</div>
+                </div>
+                
+                <div class="info-section" data-section="legal">
+                    <div class="info-section-title legal">📏 Legal Dimensions</div>
+                    <div class="data-grid">
+                        <div class="data-item legal-item" data-dim="length"><div class="data-item-label">Length</div><div class="data-item-value">${data.legalDimensions.length}</div></div>
+                        <div class="data-item legal-item" data-dim="width"><div class="data-item-label">Width</div><div class="data-item-value">${data.legalDimensions.width}</div></div>
+                        <div class="data-item legal-item" data-dim="height"><div class="data-item-label">Height</div><div class="data-item-value">${data.legalDimensions.height}</div></div>
+                        <div class="data-item legal-item"><div class="data-item-label">Weight</div><div class="data-item-value">${data.legalDimensions.weight}</div></div>
+                    </div>
+                </div>
+                
+                <div class="info-section" data-section="routine">
+                    <div class="info-section-title routine">📐 Routine Permit Limits</div>
+                    <div class="data-grid">
+                        <div class="data-item routine-item" data-dim="length"><div class="data-item-label">Length</div><div class="data-item-value">${data.routineLimits.length}</div></div>
+                        <div class="data-item routine-item" data-dim="width"><div class="data-item-label">Width</div><div class="data-item-value">${data.routineLimits.width}</div></div>
+                        <div class="data-item routine-item" data-dim="height"><div class="data-item-label">Height</div><div class="data-item-value">${data.routineLimits.height}</div></div>
+                        <div class="data-item routine-item"><div class="data-item-label">Weight</div><div class="data-item-value">${data.routineLimits.weight}</div></div>
+                    </div>
+                </div>
+                
+                <div class="info-section" data-section="escorts">
+                    <div class="info-section-title escorts">🚨 Escort Requirements</div>
+                    <div class="escort-list">
+                        ${data.escorts.map(e => `<div class="escort-item ${getEscortClass(e)}">${e}</div>`).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+    
+    applyFilters();
+}
+
+function applyFilters() {
+    document.querySelectorAll('.info-section').forEach(section => {
+        const type = section.dataset.section;
+        section.classList.toggle('hidden', !activeFilters[type]);
+    });
+    
+    // Apply escort sub-filters
+    document.querySelectorAll('.escort-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        let shouldShow = false;
+        
+        // Check Length filter
+        if (escortSubFilters.length && (text.startsWith('length') || text.includes('length:'))) {
+            shouldShow = true;
+        }
+        
+        // Check Width filter
+        if (escortSubFilters.width && (text.startsWith('width') || text.includes('width:'))) {
+            shouldShow = true;
+        }
+        
+        // Check Height filter
+        if (escortSubFilters.height && (text.startsWith('height') || text.includes('height:'))) {
+            shouldShow = true;
+        }
+        
+        // Check Overhang filter
+        if (escortSubFilters.overhang && (text.startsWith('overhang') || text.includes('overhang:'))) {
+            shouldShow = true;
+        }
+        
+        // Check Weight filter
+        if (escortSubFilters.weight && (text.startsWith('weight') || text.includes('weight:'))) {
+            shouldShow = true;
+        }
+        
+        // Check Miscellaneous/Blade/Bucket filter
+        if (escortSubFilters.misc && (text.includes('miscellaneous') || text.includes('blade') || text.includes('bucket') || text.includes('dozer') || text.includes('equipment') || text.includes('exemption') || text.includes('seasonal'))) {
+            shouldShow = true;
+        }
+        
+        // Check Signs/Flags/Lights filter
+        if (escortSubFilters.signs && (text.includes('sign') || text.includes('flag') || text.includes('light') || text.includes('beacon') || text.includes('amber'))) {
+            shouldShow = true;
+        }
+        
+        // Check Notes filter
+        if (escortSubFilters.notes && (text.startsWith('note') || text.includes('note:'))) {
+            shouldShow = true;
+        }
+        
+        // Items that match multiple categories or general info
+        if (!shouldShow) {
+            // Check if it's a general item that should show when any filter is active
+            const isGeneral = !text.startsWith('length') && !text.includes('length:') &&
+                              !text.startsWith('width') && !text.includes('width:') &&
+                              !text.startsWith('height') && !text.includes('height:') &&
+                              !text.startsWith('overhang') && !text.includes('overhang:') &&
+                              !text.startsWith('weight') && !text.includes('weight:') &&
+                              !text.includes('miscellaneous') && !text.includes('blade') && !text.includes('bucket') &&
+                              !text.includes('sign') && !text.includes('flag') && !text.includes('light') &&
+                              !text.startsWith('note') && !text.includes('note:');
+            
+            if (isGeneral) {
+                // Show general items if at least one filter is active
+                shouldShow = Object.values(escortSubFilters).some(v => v);
+            }
+        }
+        
+        item.style.display = shouldShow ? '' : 'none';
+    });
+}
+
+function selectAllFilters() {
+    // Activar filtros principales
+    activeFilters = { permits: true, operating: true, legal: true, routine: true, escorts: true };
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => btn.classList.add('active'));
+    document.getElementById('escort-sub-filters').classList.remove('hidden');
+    
+    // También activar sub-filtros de escorts
+    escortSubFilters = { length: true, width: true, height: true, overhang: true, weight: true, misc: true, signs: true, notes: true };
+    document.querySelectorAll('.sub-filter-btn[data-escort-filter]').forEach(btn => btn.classList.add('active'));
+    
+    applyFilters();
+}
+
+function deselectAllFilters() {
+    // Desactivar filtros principales
+    activeFilters = { permits: false, operating: false, legal: false, routine: false, escorts: false };
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('escort-sub-filters').classList.add('hidden');
+    
+    // También desactivar sub-filtros de escorts
+    escortSubFilters = { length: false, width: false, height: false, overhang: false, weight: false, misc: false, signs: false, notes: false };
+    document.querySelectorAll('.sub-filter-btn[data-escort-filter]').forEach(btn => btn.classList.remove('active'));
+    
+    applyFilters();
+}
+
+function selectAllEscortFilters() {
+    escortSubFilters = { length: true, width: true, height: true, overhang: true, weight: true, misc: true, signs: true, notes: true };
+    document.querySelectorAll('.sub-filter-btn[data-escort-filter]').forEach(btn => btn.classList.add('active'));
+    applyFilters();
+}
+
+function deselectAllEscortFilters() {
+    escortSubFilters = { length: false, width: false, height: false, overhang: false, weight: false, misc: false, signs: false, notes: false };
+    document.querySelectorAll('.sub-filter-btn[data-escort-filter]').forEach(btn => btn.classList.remove('active'));
+    applyFilters();
+}
+
+// ============================================
+// DIMENSION CHECKING FUNCTIONS
+// ============================================
+
+function parseDimension(dimStr) {
+    if (!dimStr || typeof dimStr !== 'string') return null;
+    
+    let str = dimStr.trim();
+    
+    // No limit cases
+    const lowerStr = str.toLowerCase();
+    if (lowerStr.includes('no set') || lowerStr.includes('no max') || lowerStr.includes('depends') || 
+        lowerStr.includes('varies') || lowerStr.includes('determined') || lowerStr.includes('case-by-case') || 
+        lowerStr.includes('not specified') || lowerStr.includes('no limit') || lowerStr.includes('state determines') ||
+        lowerStr.includes('contact') || lowerStr.includes('route can accommodate')) {
+        return Infinity;
+    }
+    
+    // Try feet'inches" pattern first (e.g., 8'6", 14'6", 15'6")
+    // Match patterns like: 8'6", 8'6, 8' 6", 14'6"
+    let match = str.match(/(\d+(?:\.\d+)?)\s*['′']\s*(\d+(?:\.\d+)?)\s*["″"]?/);
+    if (match) {
+        const feet = parseFloat(match[1]);
+        const inches = parseFloat(match[2]);
+        return feet + (inches / 12);
+    }
+    
+    // Try feet only pattern (e.g., 120', 150', 16')
+    match = str.match(/(\d+(?:\.\d+)?)\s*['′']/);
+    if (match) {
+        return parseFloat(match[1]);
+    }
+    
+    // Try to find first number at start
+    match = str.match(/^(\d+(?:\.\d+)?)/);
+    if (match) {
+        return parseFloat(match[1]);
+    }
+    
+    // Find any number as last resort
+    match = str.match(/(\d+(?:\.\d+)?)/);
+    if (match) {
+        return parseFloat(match[1]);
+    }
+    
+    return null;
+}
+
+function parseAllDimensions(dimStr) {
+    // Returns an array of all dimensions found in string for more complex comparisons
+    if (!dimStr || typeof dimStr !== 'string') return [];
+    
+    let str = dimStr.trim().toLowerCase();
+    let dimensions = [];
+    
+    // Find all feet'inches" patterns
+    let matches = str.matchAll(/(\d+(?:\.\d+)?)\s*[''′]\s*(\d+(?:\.\d+)?)\s*[""″]?/g);
+    for (const match of matches) {
+        dimensions.push(parseFloat(match[1]) + (parseFloat(match[2]) / 12));
+    }
+    
+    // Find all feet' patterns
+    matches = str.matchAll(/(\d+(?:\.\d+)?)\s*[''′]/g);
+    for (const match of matches) {
+        const val = parseFloat(match[1]);
+        if (!dimensions.includes(val)) dimensions.push(val);
+    }
+    
+    return dimensions;
+}
+
+function calculateEscorts(stateCode, inputLength, inputWidth, inputHeight, roadType = 'any') {
+    const data = statePermitsData[stateCode];
+    if (!data || !data.escorts) return { total: 0, details: [], roadTypeApplied: roadType };
+    
+    // Convert word numbers to digits
+    const wordToNum = {
+        'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+        'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+        '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10
+    };
+    
+    const parseEscortNum = (str) => {
+        // Match "one escort", "two escorts", "1 escort", "2 escorts", etc.
+        const match = str.match(/(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s*escort/i);
+        if (match) {
+            const key = match[1].toLowerCase();
+            return wordToNum[key] || parseInt(match[1]) || 0;
+        }
+        return 0;
+    };
+    
+    const parseThreshold = (str) => {
+        // Normalize apostrophes and quotes
+        let s = str.replace(/[''′]/g, "'").replace(/[""″]/g, '"');
+        
+        // Match "over 12'6"" pattern (feet and inches)
+        let match = s.match(/over\s+(\d+)\s*'\s*(\d+)\s*"/i);
+        if (match) return parseFloat(match[1]) + parseFloat(match[2]) / 12;
+        
+        // Match "over 12'" or "over 12" pattern (feet only)
+        match = s.match(/over\s+(\d+(?:\.\d+)?)\s*'?/i);
+        if (match) return parseFloat(match[1]);
+        
+        // Match "at 12'" pattern
+        match = s.match(/at\s+(\d+)\s*'\s*(\d+)\s*"/i);
+        if (match) return parseFloat(match[1]) + parseFloat(match[2]) / 12;
+        
+        match = s.match(/at\s+(\d+(?:\.\d+)?)\s*'?/i);
+        if (match) return parseFloat(match[1]);
+        
+        // Match patterns like "12' or more" or "12' and over"
+        match = s.match(/(\d+)\s*'\s*(\d+)\s*"\s*(or more|and over|or over|or greater)/i);
+        if (match) return parseFloat(match[1]) + parseFloat(match[2]) / 12;
+        
+        match = s.match(/(\d+(?:\.\d+)?)\s*'\s*(or more|and over|or over|or greater)/i);
+        if (match) return parseFloat(match[1]);
+        
+        return null;
+    };
+    
+    // Check if a rule segment applies to the selected road type
+    const matchesRoadType = (text, selectedRoadType) => {
+        if (selectedRoadType === 'any') return true;
+        
+        const t = text.toLowerCase();
+        
+        // Check if this segment specifies a road type
+        const has2Lane = t.includes('2-lane') || t.includes('two-lane') || t.includes('undivided');
+        const has4Lane = t.includes('4-lane') || t.includes('four-lane') || t.includes('4+') || t.includes('four+');
+        const hasInterstate = t.includes('interstate') || t.includes('divided') || t.includes('controlled access') || t.includes('multi-lane');
+        const hasAllHighways = t.includes('all highways');
+        
+        // If no road type specified in text, it applies to all
+        if (!has2Lane && !has4Lane && !hasInterstate && !hasAllHighways) return true;
+        
+        // "All highways" applies to any selected type
+        if (hasAllHighways) return true;
+        
+        // Match specific road types
+        if (selectedRoadType === '2lane' && has2Lane) return true;
+        if (selectedRoadType === '4lane' && (has4Lane || hasInterstate)) return true;
+        if (selectedRoadType === 'interstate' && (hasInterstate || has4Lane)) return true;
+        
+        // For 2-lane selection, also check for "other roads" or generic statements that might apply
+        if (selectedRoadType === '2lane' && !has4Lane && !hasInterstate) return true;
+        
+        return false;
+    };
+    
+    // Check if a rule segment is for a DIFFERENT road type (should be excluded)
+    const isForDifferentRoadType = (text, selectedRoadType) => {
+        if (selectedRoadType === 'any') return false;
+        
+        const t = text.toLowerCase();
+        
+        // Detect road type specifications in the text
+        const specifies2Lane = t.includes('on 2-lane') || t.includes('on two-lane') || t.includes('undivided');
+        const specifies4Lane = t.includes('on 4-lane') || t.includes('on four-lane') || t.includes('4+ lane') || t.includes('four+ lane');
+        const specifiesInterstate = t.includes('on interstate') || t.includes('divided highway') || t.includes('controlled access');
+        
+        // If this segment specifically mentions a different road type, exclude it
+        if (selectedRoadType === '2lane' && (specifies4Lane || specifiesInterstate)) return true;
+        if (selectedRoadType === '4lane' && specifies2Lane) return true;
+        if (selectedRoadType === 'interstate' && specifies2Lane) return true;
+        
+        return false;
+    };
+    
+    let lengthEscorts = 0, widthEscorts = 0, heightEscorts = 0;
+    let escortDetails = [];
+    
+    data.escorts.forEach(escortRule => {
+        const rule = escortRule.toLowerCase();
+        
+        // Split by | to handle multiple conditions in one rule
+        const parts = rule.split('|');
+        
+        // Also split by periods followed by "On" to handle road type sections
+        let allParts = [];
+        parts.forEach(part => {
+            const subParts = part.split(/\.\s*(?=on\s+\d|on\s+interstate|on\s+all)/i);
+            allParts = allParts.concat(subParts);
+        });
+        
+        allParts.forEach(part => {
+            const trimmedPart = part.trim();
+            
+            // Skip if this part is for a different road type
+            if (isForDifferentRoadType(trimmedPart, roadType)) return;
+            
+            // Check if this part matches the selected road type
+            if (!matchesRoadType(trimmedPart, roadType)) return;
+            
+            // Check LENGTH-based escorts
+            if (inputLength > 0 && (rule.startsWith('length') || trimmedPart.startsWith('length') || (trimmedPart.includes('length') && !trimmedPart.includes('legal length')))) {
+                const threshold = parseThreshold(trimmedPart);
+                const numEscorts = parseEscortNum(trimmedPart);
+                
+                if (threshold !== null && numEscorts > 0 && inputLength > threshold) {
+                    if (numEscorts > lengthEscorts) {
+                        lengthEscorts = numEscorts;
+                        escortDetails.push(`Length over ${threshold}': ${numEscorts} escort(s)`);
+                    }
+                }
+            }
+            
+            // Check WIDTH-based escorts
+            if (inputWidth > 0 && (rule.startsWith('width') || trimmedPart.startsWith('width') || trimmedPart.includes('width:'))) {
+                const threshold = parseThreshold(trimmedPart);
+                const numEscorts = parseEscortNum(trimmedPart);
+                
+                if (threshold !== null && numEscorts > 0 && inputWidth > threshold) {
+                    if (numEscorts > widthEscorts) {
+                        widthEscorts = numEscorts;
+                        escortDetails.push(`Width over ${threshold}': ${numEscorts} escort(s)`);
+                    }
+                }
+            }
+            
+            // Check HEIGHT-based escorts
+            if (inputHeight > 0 && (rule.startsWith('height') || trimmedPart.startsWith('height') || trimmedPart.includes('height:'))) {
+                const threshold = parseThreshold(trimmedPart);
+                const numEscorts = parseEscortNum(trimmedPart);
+                
+                if (threshold !== null && numEscorts > 0 && inputHeight > threshold) {
+                    if (numEscorts > heightEscorts) {
+                        heightEscorts = numEscorts;
+                        escortDetails.push(`Height over ${threshold}': ${numEscorts} escort(s)`);
+                    }
+                }
+            }
+        });
+    });
+    
+    // Use the maximum of individual dimension escorts
+    const totalEscorts = Math.max(lengthEscorts, widthEscorts, heightEscorts);
+    
+    return { 
+        total: totalEscorts, 
+        length: lengthEscorts,
+        width: widthEscorts,
+        height: heightEscorts,
+        details: escortDetails,
+        roadTypeApplied: roadType
+    };
+}
+
+function checkCompliance(stateCode, inputLength, inputWidth, inputHeight) {
+    const data = statePermitsData[stateCode];
+    if (!data) return { compliant: false, details: {}, needsPermit: false };
+    
+    // Compare against LEGAL dimensions (not routine limits)
+    const legal = data.legalDimensions;
+    const routine = data.routineLimits;
+    
+    // Parse LEGAL limits
+    const legalLength = parseDimension(legal.length);
+    const legalWidth = parseDimension(legal.width);
+    const legalHeight = parseDimension(legal.height);
+    
+    // Parse ROUTINE limits (max permittable)
+    const routineLength = parseDimension(routine.length);
+    const routineWidth = parseDimension(routine.width);
+    const routineHeight = parseDimension(routine.height);
+    
+    const details = {
+        length: { 
+            legalLimit: legalLength, 
+            routineLimit: routineLength,
+            input: inputLength, 
+            exceedsLegal: false,
+            exceedsRoutine: false,
+            legalStr: legal.length,
+            routineStr: routine.length
+        },
+        width: { 
+            legalLimit: legalWidth, 
+            routineLimit: routineWidth,
+            input: inputWidth, 
+            exceedsLegal: false,
+            exceedsRoutine: false,
+            legalStr: legal.width,
+            routineStr: routine.width
+        },
+        height: { 
+            legalLimit: legalHeight, 
+            routineLimit: routineHeight,
+            input: inputHeight, 
+            exceedsLegal: false,
+            exceedsRoutine: false,
+            legalStr: legal.height,
+            routineStr: routine.height
+        }
+    };
+    
+    let isLegal = true;  // Within legal limits (no permit needed)
+    let isPermittable = true;  // Can get a routine permit
+    
+    // Check Length
+    if (inputLength > 0) {
+        if (legalLength !== null && legalLength !== Infinity && inputLength > legalLength) {
+            details.length.exceedsLegal = true;
+            isLegal = false;
+        }
+        if (routineLength !== null && routineLength !== Infinity && inputLength > routineLength) {
+            details.length.exceedsRoutine = true;
+            isPermittable = false;
+        }
+    }
+    
+    // Check Width
+    if (inputWidth > 0) {
+        if (legalWidth !== null && legalWidth !== Infinity && inputWidth > legalWidth) {
+            details.width.exceedsLegal = true;
+            isLegal = false;
+        }
+        if (routineWidth !== null && routineWidth !== Infinity && inputWidth > routineWidth) {
+            details.width.exceedsRoutine = true;
+            isPermittable = false;
+        }
+    }
+    
+    // Check Height
+    if (inputHeight > 0) {
+        if (legalHeight !== null && legalHeight !== Infinity && inputHeight > legalHeight) {
+            details.height.exceedsLegal = true;
+            isLegal = false;
+        }
+        if (routineHeight !== null && routineHeight !== Infinity && inputHeight > routineHeight) {
+            details.height.exceedsRoutine = true;
+            isPermittable = false;
+        }
+    }
+    
+    return { isLegal, isPermittable, details };
+}
+
+function checkAllCompliance() {
+    // Read feet and inches separately and convert to decimal feet
+    const lengthFt = parseFloat(document.getElementById('input-length-ft').value) || 0;
+    const lengthIn = parseFloat(document.getElementById('input-length-in').value) || 0;
+    const widthFt = parseFloat(document.getElementById('input-width-ft').value) || 0;
+    const widthIn = parseFloat(document.getElementById('input-width-in').value) || 0;
+    const heightFt = parseFloat(document.getElementById('input-height-ft').value) || 0;
+    const heightIn = parseFloat(document.getElementById('input-height-in').value) || 0;
+    
+    // Read road type
+    const roadType = document.getElementById('input-road-type').value;
+    
+    // Convert to decimal feet
+    const inputLength = lengthFt + (lengthIn / 12);
+    const inputWidth = widthFt + (widthIn / 12);
+    const inputHeight = heightFt + (heightIn / 12);
+    
+    if (!inputLength && !inputWidth && !inputHeight) {
+        alert('Please enter at least one dimension to check.\n\nExample: 12 ft 3 in for Width');
+        return;
+    }
+    
+    // Format input for display
+    const formatDim = (ft, inches) => {
+        if (ft === 0 && inches === 0) return null;
+        return inches > 0 ? `${ft}'${inches}"` : `${ft}'`;
+    };
+    
+    const lengthDisplay = formatDim(lengthFt, lengthIn);
+    const widthDisplay = formatDim(widthFt, widthIn);
+    const heightDisplay = formatDim(heightFt, heightIn);
+    
+    // Get road type display name
+    const roadTypeNames = {
+        'any': 'Any Road',
+        '2lane': '2-Lane Hwy',
+        '4lane': '4-Lane Hwy',
+        'interstate': 'Interstate'
+    };
+    
+    let legalCount = 0;      // No permit needed
+    let permitCount = 0;     // Needs permit but permittable
+    let exceedsCount = 0;    // Exceeds routine limits
+    let escortsNeededCount = 0; // Total escorts needed (sum from all states)
+    
+    document.querySelectorAll('.state-card').forEach(card => {
+        const stateCode = card.dataset.stateCode;
+        const result = checkCompliance(stateCode, inputLength, inputWidth, inputHeight);
+        const escortResult = calculateEscorts(stateCode, inputLength, inputWidth, inputHeight, roadType);
+        
+        // Store display values for comparison text
+        result.details.length.displayStr = lengthDisplay;
+        result.details.width.displayStr = widthDisplay;
+        result.details.height.displayStr = heightDisplay;
+        
+        card.classList.remove('compliant', 'non-compliant', 'needs-permit', 'needs-escorts');
+        
+        // Remove existing badges
+        const existingBadges = card.querySelectorAll('.compliance-badge, .escort-count-badge');
+        existingBadges.forEach(b => b.remove());
+        
+        const header = card.querySelector('.state-card-header');
+        const badge = document.createElement('span');
+        badge.className = 'compliance-badge';
+        
+        if (result.isLegal) {
+            // Within legal limits - no permit needed
+            card.classList.add('compliant');
+            badge.textContent = '✓ LEGAL (No Permit)';
+            legalCount++;
+        } else if (result.isPermittable) {
+            // Exceeds legal but within routine limits - needs permit
+            card.classList.add('needs-permit');
+            badge.className = 'compliance-badge permit';
+            badge.textContent = '⚠ PERMIT REQUIRED';
+            permitCount++;
+        } else {
+            // Exceeds routine limits
+            card.classList.add('non-compliant');
+            badge.className = 'compliance-badge fail';
+            badge.textContent = '✗ EXCEEDS LIMITS';
+            exceedsCount++;
+        }
+        
+        // Get badges container (or header as fallback)
+        const badgesContainer = header.querySelector('.badges-container') || header;
+        badgesContainer.appendChild(badge);
+        
+        // Add escort badge
+        const escortBadge = document.createElement('span');
+        if (escortResult.total > 0) {
+            escortBadge.className = 'escort-count-badge';
+            escortBadge.innerHTML = `<span class="material-symbols-rounded" style="font-size:14px">local_police</span> ${escortResult.total} Escort${escortResult.total > 1 ? 's' : ''}`;
+            card.classList.add('needs-escorts');
+            escortsNeededCount += escortResult.total;  // Sum total escorts from all states
+        } else if (!result.isLegal) {
+            escortBadge.className = 'escort-count-badge no-escort';
+            escortBadge.innerHTML = `<span class="material-symbols-rounded" style="font-size:14px">check</span> 0 Escorts`;
+        }
+        if (escortBadge.className) {
+            badgesContainer.appendChild(escortBadge);
+        }
+        
+        // Helper to format limit
+        const formatLimit = (val) => {
+            if (val === null) return 'N/A';
+            if (val === Infinity) return 'No limit';
+            const ft = Math.floor(val);
+            const inches = Math.round((val - ft) * 12);
+            return inches > 0 ? `${ft}'${inches}"` : `${ft}'`;
+        };
+        
+        // Highlight LEGAL dimension items
+        const legalSection = card.querySelector('[data-section="legal"]');
+        if (legalSection) {
+            legalSection.querySelectorAll('.data-item[data-dim]').forEach(item => {
+                const dim = item.dataset.dim;
+                item.classList.remove('exceeds', 'within');
+                const oldComp = item.querySelector('.comparison');
+                if (oldComp) oldComp.remove();
+                
+                if (result.details[dim] && result.details[dim].input > 0) {
+                    const d = result.details[dim];
+                    const valueEl = item.querySelector('.data-item-value');
+                    
+                    if (d.exceedsLegal) {
+                        item.classList.add('exceeds');
+                        if (valueEl) {
+                            const comp = document.createElement('div');
+                            comp.className = 'comparison exceeds-text';
+                            comp.textContent = `Your: ${d.displayStr || d.input.toFixed(2)+"'"} > Legal: ${formatLimit(d.legalLimit)}`;
+                            valueEl.appendChild(comp);
+                        }
+                    } else if (d.legalLimit !== null) {
+                        item.classList.add('within');
+                        if (valueEl) {
+                            const comp = document.createElement('div');
+                            comp.className = 'comparison within-text';
+                            comp.textContent = `Your: ${d.displayStr || d.input.toFixed(2)+"'"} ≤ Legal: ${formatLimit(d.legalLimit)}`;
+                            valueEl.appendChild(comp);
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Highlight ROUTINE dimension items
+        const routineSection = card.querySelector('[data-section="routine"]');
+        if (routineSection) {
+            routineSection.querySelectorAll('.data-item[data-dim]').forEach(item => {
+                const dim = item.dataset.dim;
+                item.classList.remove('exceeds', 'within');
+                const oldComp = item.querySelector('.comparison');
+                if (oldComp) oldComp.remove();
+                
+                if (result.details[dim] && result.details[dim].input > 0) {
+                    const d = result.details[dim];
+                    const valueEl = item.querySelector('.data-item-value');
+                    
+                    if (d.exceedsRoutine) {
+                        item.classList.add('exceeds');
+                        if (valueEl) {
+                            const comp = document.createElement('div');
+                            comp.className = 'comparison exceeds-text';
+                            comp.textContent = `Your: ${d.displayStr || d.input.toFixed(2)+"'"} > Max: ${formatLimit(d.routineLimit)}`;
+                            valueEl.appendChild(comp);
+                        }
+                    } else if (d.routineLimit !== null && d.exceedsLegal) {
+                        item.classList.add('within');
+                        if (valueEl) {
+                            const comp = document.createElement('div');
+                            comp.className = 'comparison within-text';
+                            comp.textContent = `Your: ${d.displayStr || d.input.toFixed(2)+"'"} ≤ Max: ${formatLimit(d.routineLimit)}`;
+                            valueEl.appendChild(comp);
+                        }
+                    }
+                }
+            });
+        }
+    });
+    
+    document.getElementById('compliant-count').textContent = legalCount;
+    document.getElementById('permit-count').textContent = permitCount;
+    document.getElementById('non-compliant-count').textContent = exceedsCount;
+    document.getElementById('escorts-count').textContent = escortsNeededCount;
+    document.getElementById('compliance-summary').style.display = 'flex';
+}
+
+function clearComplianceCheck() {
+    document.getElementById('input-length-ft').value = '';
+    document.getElementById('input-length-in').value = '';
+    document.getElementById('input-width-ft').value = '';
+    document.getElementById('input-width-in').value = '';
+    document.getElementById('input-height-ft').value = '';
+    document.getElementById('input-height-in').value = '';
+    document.getElementById('input-road-type').value = 'any';
+    document.getElementById('compliance-summary').style.display = 'none';
+    
+    document.querySelectorAll('.state-card').forEach(card => {
+        card.classList.remove('compliant', 'non-compliant', 'needs-permit', 'needs-escorts');
+        const badges = card.querySelectorAll('.compliance-badge, .escort-count-badge');
+        badges.forEach(b => b.remove());
+    });
+    
+    document.querySelectorAll('.data-item').forEach(item => {
+        item.classList.remove('exceeds', 'within');
+        const comparison = item.querySelector('.comparison');
+        if (comparison) comparison.remove();
+    });
+}
+    </script>
+</body>
+</html>
